@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جدول الضرب للأطفال</title>
+<meta name="claude:search" content="أداة تفاعلية بالعربية لتعليم الأطفال جدول الضرب على الجوال والتابلت. فيها ثلاثة أقسام: تعلّم بالنقاط الملوّنة والعدّ القفزي، وتدرّب بأسئلة واختيارات ونجوم، ولوحة ضرب عشرة في عشرة تُلمس خاناتها. ألوان مرحة صفراء وزرقاء وأزرار كبيرة للأصابع الصغيرة. Multiplication times tables game for kids in Arabic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd23f,#141b3d);--card:light-dark(#fffaf0,#1f2856);--ink:light-dark(#1d2350,#fff6dc);
+--soft:light-dark(#5b6190,#b9bfe8);--blue:light-dark(#2b59c3,#6f95ff);--coral:#ff5a5f;--green:#1fae6b;--line:light-dark(#f1e3b8,#2e3a75);--dot:light-dark(#2b59c3,#ffd23f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:800;flex:1}
+.stars{background:var(--card);border-radius:99px;padding:6px 16px;font-weight:800;font-size:20px;display:flex;align-items:center;gap:6px}
+.star{color:#ffb400}
+.digits{background:var(--card);border-radius:99px;padding:6px 14px;font-weight:700;min-height:44px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border-radius:22px;padding:6px;margin:14px 0}
+nav button{min-height:52px;border-radius:17px;font-weight:800;font-size:19px;background:transparent}
+nav button[aria-selected=true]{background:var(--blue);color:#fff}
+.nums{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.nums button{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:22px;font-weight:800;position:relative}
+.nums button.on{background:var(--coral);color:#fff;transform:scale(1.1)}
+.nums button small{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:11px;color:#ffb400;white-space:nowrap;line-height:1}
+.nums .mix{width:auto;padding:0 16px;border-radius:26px;font-size:17px}
+.card{background:var(--card);border-radius:28px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.hide{display:none!important}
+/* Learn */
+.learn{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media(max-width:720px){.learn{grid-template-columns:minmax(0,1fr)}}
+.eq{font-size:clamp(44px,11vw,72px);font-weight:800;text-align:center;line-height:1.1;direction:ltr}
+.eq b{color:var(--coral)}
+.say{text-align:center;color:var(--soft);font-size:19px;margin:4px 0 12px}
+.dots{display:grid;gap:6px;justify-content:center;padding:10px;direction:ltr}
+.dots .r{display:flex;gap:6px;padding:4px;border-radius:12px;animation:pop .35s both}
+.dots .r:nth-child(odd){background:light-dark(#eef3ff,#28336b)}
+.dots i{width:clamp(14px,3.6vw,24px);aspect-ratio:1;border-radius:50%;background:var(--dot);display:block}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.step{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.step button{width:60px;height:60px;border-radius:50%;background:var(--blue);color:#fff;font-size:34px;font-weight:800;line-height:1}
+.step span{font-size:20px;font-weight:700;min-width:7em;text-align:center}
+.jumps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.jumps button{min-height:64px;border-radius:18px;background:light-dark(#fff1c4,#2a3570);font-weight:800;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.jumps button small{font-size:13px;color:var(--soft);font-weight:500;direction:ltr}
+.jumps button.on{background:var(--green);color:#fff}.jumps button.on small{color:#e6fff1}
+.jumps button.cur{outline:4px solid var(--coral);outline-offset:-4px}
+.tip{color:var(--soft);font-size:16px;margin:12px 2px 0}
+h2{margin:0 0 10px;font-size:22px;line-height:1.2}
+/* Practice */
+.q{display:grid;gap:14px}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar div{height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-weight:700}
+.ask{font-size:clamp(56px,15vw,96px);font-weight:800;text-align:center;line-height:1.1;direction:ltr}
+.ask .qm{color:var(--coral)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{min-height:clamp(72px,14vw,96px);border-radius:24px;font-size:clamp(32px,8vw,46px);font-weight:800;background:light-dark(#e8eeff,#2a3570);box-shadow:0 5px 0 light-dark(#c7d3f6,#18204a)}
+.opts button:active{transform:translateY(3px);box-shadow:0 2px 0 light-dark(#c7d3f6,#18204a)}
+.opts button.ok{background:var(--green);color:#fff;box-shadow:0 5px 0 #13814d}
+.opts button.no{background:var(--coral);color:#fff;box-shadow:0 5px 0 #c23c40;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{text-align:center;font-size:24px;font-weight:800;min-height:38px}
+.fb.good{color:var(--green)}.fb.bad{color:var(--coral)}
+.done{text-align:center}
+.done .big{font-size:64px;letter-spacing:6px;color:#ffb400;line-height:1.1}
+.done p{font-size:22px;margin:8px 0 18px}
+.cta{min-height:60px;padding:0 30px;border-radius:30px;background:var(--blue);color:#fff;font-weight:800;font-size:22px;box-shadow:0 5px 0 light-dark(#1d3f8f,#3d5cc0)}
+/* Board */
+.board{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;direction:ltr;user-select:none}
+.board button,.board span{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(12px,2.6vw,20px);background:light-dark(#fff,#28336b)}
+.board span{background:var(--blue);color:#fff;font-weight:800}
+.board span.c{background:transparent;color:var(--coral);font-size:clamp(16px,3.6vw,26px)}
+.board .ln{background:light-dark(#fff1c4,#3a4790)}
+.board .hit{background:var(--coral);color:#fff;transform:scale(1.15);z-index:1;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.board .sq{box-shadow:inset 0 0 0 2px light-dark(#ffd23f,#ffd23f)}
+.bres{font-size:clamp(36px,9vw,56px);font-weight:800;text-align:center;direction:ltr;margin:6px 0 10px;line-height:1.1}
+.bres b{color:var(--coral)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>جدول الضرب</h1>
+    <div class="stars" aria-label="النجوم"><span class="star">★</span><span id="total">0</span></div>
+    <button class="digits" id="dig" aria-label="شكل الأرقام">١٢٣</button>
+  </header>
+  <nav role="tablist">
+    <button role="tab" data-v="learn" aria-selected="true">تعلّم</button>
+    <button role="tab" data-v="quiz" aria-selected="false">تدرّب</button>
+    <button role="tab" data-v="board" aria-selected="false">اللوحة</button>
+  </nav>
+  <div class="nums" id="nums"></div>
+
+  <section id="learn" class="learn">
+    <div class="card">
+      <div class="eq" id="eq"></div>
+      <div class="say" id="say"></div>
+      <div class="dots" id="dots"></div>
+      <div class="step">
+        <button id="minus" aria-label="أنقص">−</button>
+        <span id="cnt"></span>
+        <button id="plus" aria-label="زِد">+</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="jt"></h2>
+      <div class="jumps" id="jumps"></div>
+      <p class="tip" id="tip"></p>
+    </div>
+  </section>
+
+  <section id="quiz" class="card hide">
+    <div class="q" id="qbox">
+      <div class="meta"><span id="qn"></span><span id="qs"></span></div>
+      <div class="bar"><div id="qbar"></div></div>
+      <div class="ask" id="ask"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+    </div>
+    <div class="done hide" id="done">
+      <div class="big" id="dstars"></div>
+      <p id="dmsg"></p>
+      <button class="cta" id="again">مرة أخرى</button>
+    </div>
+  </section>
+
+  <section id="board" class="card hide">
+    <div class="bres" id="bres"></div>
+    <div class="board" id="grid"></div>
+    <p class="tip">المس أي خانة لترى الضرب. الخانات ذات الإطار الأصفر هي الأعداد المربّعة مثل ٣ × ٣.</p>
+  </section>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const PRAISE = ['أحسنت!','ممتاز!','رائع!','بطل!','صحيح!','عبقري!'];
+const QN = 10;
+
+let S = {view:'learn', t:3, k:4, ar:true, stars:{}, bx:0, by:0};
+let Q = null, audio = null;
+
+const f = n => S.ar ? String(n).replace(/\d/g, d => AR[d]) : String(n);
+const save = () => { try { localStorage.setItem('jadwel.kids', JSON.stringify({ar:S.ar, stars:S.stars, t:S.t})); } catch (e) {} };
+const load = () => { try { const d = JSON.parse(localStorage.getItem('jadwel.kids') || '{}'); if (d.stars) S.stars = d.stars; if (typeof d.ar === 'boolean') S.ar = d.ar; if (d.t) S.t = d.t; } catch (e) {} };
+
+function beep(good) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = good ? [523, 659, 784] : [220, 180];
+    notes.forEach((hz, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * 0.09;
+      o.type = good ? 'triangle' : 'sawtooth'; o.frequency.value = hz;
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(good ? 0.25 : 0.12, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + 0.2);
+    });
+  } catch (e) {}
+}
+
+function renderNums() {
+  const tables = Array.from({length:10}, (_, i) => i + 1);
+  let h = tables.map(n => `<button data-t="${n}" class="${S.t === n ? 'on' : ''}" aria-label="جدول ${n}">${f(n)}${S.stars[n] ? `<small>${'★'.repeat(S.stars[n])}</small>` : ''}</button>`).join('');
+  if (S.view === 'quiz') h += `<button data-t="0" class="mix ${S.t === 0 ? 'on' : ''}">كل الجداول${S.stars[0] ? ` <span style="color:#ffb400">${'★'.repeat(S.stars[0])}</span>` : ''}</button>`;
+  $('nums').innerHTML = h;
+  $('nums').classList.toggle('hide', S.view === 'board');
+  $('total').textContent = f(Object.values(S.stars).reduce((a, b) => a + b, 0));
+  $('dig').textContent = S.ar ? '١٢٣' : '123';
+}
+
+function renderLearn() {
+  const t = S.t || 1, k = S.k;
+  $('eq').innerHTML = `${f(t)} × ${f(k)} = <b>${f(t * k)}</b>`;
+  const groups = k === 1 ? 'مجموعة واحدة' : k === 2 ? 'مجموعتان' : `${f(k)} مجموعات`;
+  $('say').textContent = `${groups}، في كل مجموعة ${f(t)}، المجموع ${f(t * k)}`;
+  $('dots').innerHTML = Array.from({length:k}, () => `<div class="r">${'<i></i>'.repeat(t)}</div>`).join('');
+  $('cnt').textContent = `${f(k)} ${k === 1 ? 'مرة' : k === 2 ? 'مرتان' : k <= 10 ? 'مرات' : 'مرة'}`;
+  $('jt').textContent = `عُدّ قفزًا بـ ${f(t)}`;
+  $('jumps').innerHTML = Array.from({length:10}, (_, i) => {
+    const m = i + 1;
+    return `<button data-k="${m}" class="${m <= k ? 'on' : ''} ${m === k ? 'cur' : ''}">${f(t * m)}<small>${f(t)}×${f(m)}</small></button>`;
+  }).join('');
+  $('tip').textContent = TIPS[t] || '';
+}
+
+const TIPS = {
+  1: 'أي عدد مضروب في ١ يبقى كما هو.',
+  2: 'الضرب في ٢ هو مضاعفة العدد: ٧ × ٢ = ٧ + ٧.',
+  3: 'كل خطوة تزيد ٣. اجمع ٣ في كل مرة.',
+  4: 'الضرب في ٤ = ضاعف العدد مرتين: ٦ × ٤ → ١٢ → ٢٤.',
+  5: 'نتائج جدول ٥ تنتهي دائمًا بـ ٠ أو ٥.',
+  6: 'العدد الزوجي × ٦ ينتهي بنفس رقمه: ٦ × ٤ = ٢٤.',
+  7: 'جدول ٧ يحتاج تمرينًا. تذكّر: ٧ × ٨ = ٥٦ (٥، ٦، ٧، ٨).',
+  8: 'الضرب في ٨ = ضاعف ثلاث مرات: ٣ → ٦ → ١٢ → ٢٤.',
+  9: 'خدعة الأصابع: اثنِ الإصبع رقم ٤ لتعرف ٩ × ٤ = ٣٦.',
+  10: 'الضرب في ١٠: أضف صفرًا إلى يمين العدد.'
+};
+
+function newQuiz() {
+  const pool = [];
+  for (let i = 0; i < QN; i++) {
+    const a = S.t || 1 + Math.floor(Math.random() * 10), b = 1 + Math.floor(Math.random() * 10);
+    pool.push([a, b]);
+  }
+  Q = {list:pool, i:0, right:0, locked:false};
+  $('done').classList.add('hide'); $('qbox').classList.remove('hide');
+  ask();
+}
+
+function options(a, b) {
+  const ans = a * b, set = new Set([ans]);
+  const near = [ans + a, ans - a, ans + b, ans - b, ans + 1, ans - 1, (a + 1) * (b + 1), ans + 10, ans - 10];
+  while (set.size < 4) {
+    const c = near[Math.floor(Math.random() * near.length)];
+    if (c > 0 && c !== ans) set.add(c);
+    if (set.size < 4 && Math.random() < 0.1) set.add(1 + Math.floor(Math.random() * 100));
+  }
+  return [...set].sort(() => Math.random() - 0.5);
+}
+
+function ask() {
+  const [a, b] = Q.list[Q.i];
+  Q.locked = false;
+  $('qn').textContent = `السؤال ${f(Q.i + 1)} من ${f(QN)}`;
+  $('qs').textContent = `صحيح: ${f(Q.right)}`;
+  $('qbar').style.width = (Q.i / QN * 100) + '%';
+  $('ask').innerHTML = `${f(a)} × ${f(b)} = <span class="qm">؟</span>`;
+  $('opts').innerHTML = options(a, b).map(o => `<button data-o="${o}">${f(o)}</button>`).join('');
+  $('fb').textContent = ''; $('fb').className = 'fb';
+  Q.tries = 0;
+}
+
+function answer(btn) {
+  if (Q.locked) return;
+  const [a, b] = Q.list[Q.i], o = +btn.dataset.o;
+  if (o === a * b) {
+    Q.locked = true;
+    if (Q.tries === 0) Q.right++;
+    btn.classList.add('ok');
+    $('ask').innerHTML = `${f(a)} × ${f(b)} = <span style="color:var(--green)">${f(a * b)}</span>`;
+    $('fb').textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)]; $('fb').className = 'fb good';
+    beep(true);
+    setTimeout(() => { Q.i++; Q.i < QN ? ask() : finish(); }, 900);
+  } else {
+    Q.tries++;
+    btn.classList.add('no'); btn.disabled = true;
+    $('fb').textContent = 'حاول مرة أخرى'; $('fb').className = 'fb bad';
+    beep(false);
+  }
+}
+
+function finish() {
+  $('qbar').style.width = '100%';
+  const st = Q.right >= 10 ? 3 : Q.right >= 8 ? 2 : Q.right >= 5 ? 1 : 0;
+  if (st > (S.stars[S.t] || 0)) S.stars[S.t] = st;
+  save();
+  $('qbox').classList.add('hide'); $('done').classList.remove('hide');
+  $('dstars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('dmsg').textContent = `أجبت ${f(Q.right)} من ${f(QN)} من أول محاولة. ` +
+    (st === 3 ? 'ممتاز! أنت بطل هذا الجدول.' : st >= 1 ? 'جميل! تدرّب مرة أخرى لتجمع ٣ نجوم.' : 'لا بأس، ارجع إلى «تعلّم» ثم جرّب مجددًا.');
+  renderNums();
+}
+
+function renderBoard() {
+  let h = '<span class="c">×</span>';
+  for (let c = 1; c <= 10; c++) h += `<span>${f(c)}</span>`;
+  for (let r = 1; r <= 10; r++) {
+    h += `<span>${f(r)}</span>`;
+    for (let c = 1; c <= 10; c++) {
+      const hit = r === S.by && c === S.bx, ln = (r === S.by && c <= S.bx) || (c === S.bx && r <= S.by);
+      h += `<button data-r="${r}" data-c="${c}" class="${hit ? 'hit' : ln ? 'ln' : ''} ${r === c ? 'sq' : ''}" aria-label="${r} × ${c}">${f(r * c)}</button>`;
+    }
+  }
+  $('grid').innerHTML = h;
+  $('bres').innerHTML = S.bx ? `${f(S.by)} × ${f(S.bx)} = <b>${f(S.by * S.bx)}</b>` : 'المس خانة';
+}
+
+function show(v) {
+  S.view = v;
+  if (v !== 'quiz' && S.t === 0) S.t = 3;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  ['learn', 'quiz', 'board'].forEach(x => $(x).classList.toggle('hide', x !== v));
+  renderNums();
+  if (v === 'learn') renderLearn();
+  if (v === 'quiz') newQuiz();
+  if (v === 'board') renderBoard();
+}
+
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+$('nums').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.t = +b.dataset.t; save(); renderNums();
+  if (S.view === 'learn') renderLearn(); else if (S.view === 'quiz') newQuiz();
+});
+$('plus').addEventListener('click', () => { if (S.k < 10) { S.k++; renderLearn(); } });
+$('minus').addEventListener('click', () => { if (S.k > 1) { S.k--; renderLearn(); } });
+$('jumps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.k = +b.dataset.k; renderLearn(); } });
+$('opts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b); });
+$('again').addEventListener('click', newQuiz);
+$('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.by = +b.dataset.r; S.bx = +b.dataset.c; renderBoard(); } });
+$('dig').addEventListener('click', () => { S.ar = !S.ar; save(); renderNums(); if (S.view === 'learn') renderLearn(); else if (S.view === 'board') renderBoard(); else if (Q && Q.i < QN && !Q.locked) ask(); });
+
+load();
+show('learn');
+}
+</script>
+</body>
+</html>
