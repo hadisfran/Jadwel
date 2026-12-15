@@ -111,6 +111,21 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 .jumps button.on{background:#3d6bff}.jumps button.on small{color:#dfe6ff}
 .jumps button.cur{outline:4px solid var(--gold);outline-offset:-4px}
 .tip{color:var(--soft);margin:10px 2px 0;font-size:16px}
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.diff button{min-height:52px;border-radius:18px;font-weight:800;font-size:20px;background:var(--card);border:3px solid transparent}
+.diff button.on{background:var(--c);color:#1d1a3a;box-shadow:0 5px 0 rgba(0,0,0,.3);transform:translateY(-2px)}
+.dhint{color:var(--soft);font-size:15px;min-height:22px}
+.planet .md{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:#1d1a3a;padding:0 8px;border-radius:99px;line-height:20px;text-shadow:none;white-space:nowrap}
+.res .tag{display:inline-block;padding:0 14px;border-radius:99px;color:#1d1a3a;font-weight:800;font-size:15px;margin-bottom:6px}
+.lvl{font-size:13px;font-weight:800;color:#1d1a3a;padding:0 10px;border-radius:99px;line-height:24px}
+.hearts.danger{animation:beat .6s infinite}
+@keyframes beat{50%{transform:scale(1.18)}}
+.timer.danger{color:var(--coral);animation:beat .5s infinite}
+#game.quake{animation:quake .35s}
+@keyframes quake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1a2560;padding:10px 20px;border-radius:99px;font-weight:800;z-index:30;opacity:0;pointer-events:none;white-space:nowrap}
+#toast.on{animation:toast 1.8s}
+@keyframes toast{10%,80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -135,6 +150,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
   <div class="hud">
     <button class="ico" id="quit" aria-label="خروج">✕</button>
     <div class="hearts" id="hearts"></div>
+    <div class="lvl" id="lvl"></div>
     <div class="score" id="score">0</div>
     <div class="timer hide" id="timer"></div>
   </div>
@@ -182,43 +198,129 @@ const AR = '٠١٢٣٤٥٦٧٨٩';
 const COLORS = ['#ff7a59','#ffb703','#2ec4b6','#3a86ff','#ff5d8f','#8ac926','#00b4d8','#f77f00','#06d6a0','#4361ee','#e63946'];
 const PRAISE = ['أحسنت!','ممتاز!','رائع!','بطل!','صاروخي!','عبقري!','مذهل!'];
 const TIPS = {1:'أي عدد × ١ يبقى كما هو.',2:'الضرب في ٢ مضاعفة: ٧ × ٢ = ٧ + ٧.',3:'كل قفزة تزيد ٣.',4:'الضرب في ٤ = ضاعف مرتين: ٦ ← ١٢ ← ٢٤.',5:'نتائج جدول ٥ تنتهي بـ ٠ أو ٥.',6:'العدد الزوجي × ٦ ينتهي بنفس رقمه: ٦ × ٤ = ٢٤.',7:'تذكّر الأرقام المتتالية ٥ ٦ ٧ ٨، أي ٥٦ = ٧ × ٨.',8:'الضرب في ٨ = ضاعف ثلاث مرات.',9:'خدعة الأصابع: اثنِ الإصبع الرابع، فيبقى ٣ أصابع قبله و٦ بعده: ٩ × ٤ = ٣٦.',10:'أضف صفرًا: ٧ × ١٠ = ٧٠.'};
-const GOAL = 10;
+// Difficulty: hearts, hits to win, meteors at once, fall time (start, fastest), how close the wrong answers are, points.
+const DIFF = [
+  {name: 'سهل', hint: '٣ نيازك بطيئة · ٥ قلوب', hearts: 5, goal: 8, n: 3, dur: [8.5, 5], near: 0, mult: 1, missing: 0, bpm: 112, col: '#2ee08a'},
+  {name: 'متوسط', hint: '٤ نيازك · ٣ قلوب', hearts: 3, goal: 10, n: 4, dur: [7, 3.6], near: 1, mult: 1.5, missing: 0, bpm: 128, col: '#ffd23f'},
+  {name: 'صعب', hint: '٥ نيازك سريعة · قلبان · أسئلة «؟ × ٧»', hearts: 2, goal: 12, n: 5, dur: [5.4, 2.8], near: 2, mult: 2, missing: .35, bpm: 146, col: '#ff5a5f'}
+];
 
-let P = {stars:{}, best:{}, minute:0, ar:true, sound:true, all:false};
+let P = {stars: {}, best: {}, medal: {}, minute: {}, ar: true, sound: 2, diff: 1, all: false};
 try { Object.assign(P, JSON.parse(localStorage.getItem('jadwel.space') || '{}')); } catch (e) {}
+if (typeof P.sound === 'boolean') P.sound = P.sound ? 2 : 0;
+if (typeof P.minute === 'number') P.minute = P.minute ? {1: P.minute} : {};
+P.medal = P.medal || {};
 const save = () => { try { localStorage.setItem('jadwel.space', JSON.stringify(P)); } catch (e) {} };
 const f = n => P.ar ? String(n).replace(/\d/g, d => AR[d]) : String(n);
 const totalStars = () => Object.values(P.stars).reduce((a, b) => a + b, 0);
 const unlocked = t => P.all || t === 1 || (P.stars[t - 1] || 0) > 0;
 const show = id => ['home', 'game', 'learn'].forEach(s => $(s).classList.toggle('hide', s !== id));
 const G = {on: false};
+const D = () => DIFF[G.on ? G.d : P.diff];
 
-/* Sound */
-let ac = null;
-function tone(seq, type, vol) {
-  if (!P.sound) return;
+/* ---------- Sound engine: effects and music, all synthesized ---------- */
+let ac = null, out = null, musBus = null, noiseBuf = null;
+function audio() {
+  if (!P.sound) return null;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+      out = ac.createGain(); out.gain.value = .9; out.connect(comp).connect(ac.destination);
+      musBus = ac.createGain(); musBus.gain.value = .32; musBus.connect(out);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
     if (ac.state === 'suspended') ac.resume();
-    seq.forEach(([hz, at, len]) => {
-      const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
-      o.type = type; o.frequency.setValueAtTime(hz, t0);
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
-      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + len + 0.02);
-    });
-  } catch (e) {}
+    return ac;
+  } catch (e) { return null; }
 }
+function osc(type, f0, f1, at, len, vol, dest) {
+  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
+  o.connect(g).connect(dest || out); o.start(t0); o.stop(t0 + len + .03);
+  return o;
+}
+function noise(at, len, vol, f0, f1, kind, dest) {
+  const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t0 = ac.currentTime + at;
+  s.buffer = noiseBuf; fl.type = kind || 'lowpass';
+  fl.frequency.setValueAtTime(f0, t0); fl.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + len);
+  s.connect(fl).connect(g).connect(dest || out); s.start(t0); s.stop(t0 + len + .03);
+}
+const note = n => 440 * Math.pow(2, (n - 69) / 12);
+const fx = fn => { if (audio()) try { fn(); } catch (e) {} };
 const sfx = {
-  ok: c => { const k = 1 + c * 0.06; tone([[523 * k, 0, .12], [659 * k, .07, .12], [784 * k, .14, .2]], 'triangle', .22); },
-  bad: () => tone([[200, 0, .18], [150, .12, .25]], 'sawtooth', .1),
-  tick: () => tone([[880, 0, .08]], 'square', .06),
-  go: () => tone([[523, 0, .1], [784, .1, .1], [1047, .2, .3]], 'triangle', .2),
-  boom: () => tone([[110, 0, .3], [80, .05, .35]], 'sawtooth', .12),
-  win: () => tone([[523, 0, .15], [659, .15, .15], [784, .3, .15], [1047, .45, .5], [784, .6, .12], [1047, .72, .6]], 'triangle', .22),
-  lose: () => tone([[392, 0, .25], [330, .25, .25], [262, .5, .5]], 'triangle', .18)
+  click: () => fx(() => osc('triangle', 700, 900, 0, .07, .12)),
+  pew: () => fx(() => { osc('square', 1600, 220, 0, .13, .07); osc('sawtooth', 900, 120, 0, .1, .04); }),
+  ok: c => fx(() => {
+    const base = 72 + Math.min(c, 10);
+    [0, 4, 7, 12].forEach((s, i) => osc('triangle', note(base + s), note(base + s), i * .05, .16, .2));
+    osc('sine', 2400, 3600, .18, .18, .06); noise(0, .25, .25, 3000, 400, 'lowpass');
+  }),
+  combo: lvl => fx(() => {
+    osc('sawtooth', 180, 1800, 0, .45, .12); osc('square', 360, 3600, .05, .4, .05);
+    [0, 4, 7, 11, 14].forEach((s, i) => osc('square', note(76 + lvl * 2 + s), note(76 + lvl * 2 + s), .35 + i * .05, .2, .09));
+    noise(.35, .5, .2, 8000, 2000, 'highpass');
+  }),
+  bad: () => fx(() => { osc('square', 330, 160, 0, .22, .1); osc('square', 250, 120, .2, .3, .1); }),
+  boom: () => fx(() => { noise(0, .8, .7, 1400, 50); osc('sine', 140, 35, 0, .6, .5); }),
+  heart: last => fx(() => {
+    osc('sine', 90, 45, 0, .25, .5); osc('sine', 90, 45, .22, .25, .4);
+    if (last) [0, .18, .36].forEach(at => osc('square', at % .36 ? 660 : 880, at % .36 ? 660 : 880, at + .4, .15, .07));
+  }),
+  tick: () => fx(() => osc('square', 880, 880, 0, .08, .08)),
+  go: () => fx(() => {
+    [60, 64, 67, 72].forEach(n => osc('sawtooth', note(n), note(n), 0, .6, .06));
+    noise(0, .7, .4, 300, 6000, 'bandpass'); osc('sine', 120, 40, 0, .35, .5);
+  }),
+  win: () => fx(() => {
+    const seq = [[67, 0, .12], [67, .14, .12], [67, .28, .12], [72, .42, .5], [70, .95, .14], [72, 1.1, .14], [76, 1.25, .9]];
+    seq.forEach(([n, at, len]) => { osc('square', note(n), note(n), at, len, .1); osc('sawtooth', note(n - 12), note(n - 12), at, len, .05); });
+    [0, .42, .95, 1.25].forEach(at => { noise(at, .18, .5, 5000, 1500, 'highpass'); osc('sine', 150, 40, at, .25, .5); });
+    [76, 79, 84].forEach(n => osc('triangle', note(n), note(n), 1.25, 1.1, .08));
+  }),
+  record: () => fx(() => [84, 88, 91, 96, 100].forEach((n, i) => osc('sine', note(n), note(n), 2.3 + i * .07, .3, .08))),
+  lose: () => fx(() => {
+    [[62, 0], [61, .35], [60, .7]].forEach(([n, at]) => osc('sawtooth', note(n), note(n - .3), at, .32, .1));
+    const o = osc('sawtooth', note(59), note(57), 1.05, 1.1, .1);
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 6; lg.gain.value = 8;
+    lfo.connect(lg).connect(o.frequency); lfo.start(ac.currentTime + 1.05); lfo.stop(ac.currentTime + 2.2);
+  })
 };
 
-/* Starfield */
+/* Music: a 16-step loop (kick, hats, bass, arpeggio) that speeds up with the streak and tenses on the last heart. */
+const PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+const M = {on: false, step: 0, next: 0, timer: 0};
+function bpm() {
+  let b = DIFF[G.d || 0].bpm + Math.min(G.streak || 0, 10) * 2.5;
+  if (G.t !== 0 && G.lives === 1) b += 12;
+  if (G.t === 0 && G.left < 10) b += 22;
+  return b;
+}
+function musicStart() {
+  if (P.sound < 2 || !audio() || M.on) return;
+  M.on = true; M.step = 0; M.next = ac.currentTime + .05;
+  M.timer = setInterval(schedule, 25);
+}
+function musicStop() { M.on = false; clearInterval(M.timer); }
+function schedule() {
+  if (!M.on || !ac) return;
+  while (M.next < ac.currentTime + .12) {
+    const s = M.step % 16, bar = Math.floor(M.step / 16) % 4, ch = PROG[bar], at = M.next - ac.currentTime, len = 60 / bpm() / 4;
+    const tense = G.t !== 0 && G.lives === 1;
+    if (s % 4 === 0) osc('sine', 160, 38, at, .22, .9, musBus);
+    if (s % 4 === 2) noise(at, .05, .35, 9000, 6000, 'highpass', musBus);
+    if (s === 4 || s === 12) noise(at, .14, .45, 4000, 1200, 'bandpass', musBus);
+    if (s % 2 === 0) osc('sawtooth', note(ch[0] - 24 + (tense ? 12 : 0)), note(ch[0] - 24 + (tense ? 12 : 0)), at, len * 1.8, .22, musBus);
+    const arp = [0, 1, 2, 1][s % 4] + (s >= 8 ? 0 : 0);
+    osc('square', note(ch[arp] + 12 + ((G.streak || 0) >= 6 ? 12 : 0)), note(ch[arp] + 12 + ((G.streak || 0) >= 6 ? 12 : 0)), at, len * .9, .07, musBus);
+    M.next += len; M.step++;
+  }
+}
+
+/* ---------- Starfield ---------- */
 const sc = $('stars'), sx = sc.getContext('2d');
 let dots = [];
 function sizeStars() {
@@ -228,16 +330,18 @@ function sizeStars() {
 }
 function drawStars(t) {
   sx.clearRect(0, 0, sc.width, sc.height); sx.fillStyle = '#fff';
+  const sp = G.on ? 2 + G.d * 1.2 + Math.min(G.streak || 0, 10) * .3 : .4;
   for (const d of dots) {
-    d.y += d.v * (G.on ? 2.4 : .4); if (d.y > sc.height) { d.y = 0; d.x = Math.random() * sc.width; }
+    d.y += d.v * sp; if (d.y > sc.height) { d.y = 0; d.x = Math.random() * sc.width; }
     sx.globalAlpha = .45 + .45 * Math.sin(t / 600 + d.p);
     sx.beginPath(); sx.arc(d.x, d.y, d.s, 0, 7); sx.fill();
   }
   sx.globalAlpha = 1;
 }
 
-/* Map */
+/* ---------- Map ---------- */
 const ROCKET = '<svg class="rocket" id="rk" viewBox="0 0 60 100"><path d="M30 4C44 18 48 40 46 66H14C12 40 16 18 30 4Z" fill="#f2f4ff"/><path d="M30 4C38 12 42 22 44 34H16C18 22 22 12 30 4Z" fill="#ff5a5f"/><circle cx="30" cy="46" r="8" fill="#3d6bff" stroke="#1b2a6b" stroke-width="3"/><path d="M14 56L2 76 14 72ZM46 56L58 76 46 72Z" fill="#ff5a5f"/><path d="M20 66Q30 100 40 66Z" fill="#ffd23f"/><path d="M24 66Q30 86 36 66Z" fill="#ff8a00"/></svg>';
+const SND = ['✕', '♪', '♫'];
 function renderMap() {
   const path = $('path'), W = Math.min(520, $('map').clientWidth), N = 11, gap = 150;
   path.style.height = (N * gap + 60) + 'px';
@@ -247,9 +351,9 @@ function renderMap() {
   let next = 0;
   for (let t = 1; t <= N && !next; t++) if (unlocked(t) && !(P.stars[t] > 0)) next = t;
   const h = pts.map((p, i) => {
-    const t = i + 1, last = t === 11, lock = !unlocked(t), s = P.stars[t] || 0;
+    const t = i + 1, last = t === 11, lock = !unlocked(t), s = P.stars[t] || 0, md = P.medal[t];
     return `<button class="planet ${lock ? 'lock' : ''} ${t === next ? 'next' : ''}" data-t="${t}" style="left:${p.x}px;top:${p.y}px" aria-label="${last ? 'كل الجداول' : 'جدول ' + t}">
-      <span class="ball" style="background:radial-gradient(circle at 35% 30%,${COLORS[i]}cc,${COLORS[i]} 60%)">${last ? '★' : f(t)}</span>
+      <span class="ball" style="background:radial-gradient(circle at 35% 30%,${COLORS[i]}cc,${COLORS[i]} 60%)">${last ? '★' : f(t)}${md ? `<em class="md" style="background:${DIFF[md - 1].col}">${DIFF[md - 1].name}</em>` : ''}</span>
       <span class="st">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></span></button>`;
   }).join('');
   const at = pts[(next || N) - 1];
@@ -257,13 +361,15 @@ function renderMap() {
   const rk = $('rk'); rk.style.left = (at.x + (at.x > W / 2 ? -66 : 66)) + 'px'; rk.style.top = (at.y - 10) + 'px';
   $('total').textContent = f(totalStars());
   $('dig').textContent = P.ar ? '١٢٣' : '123';
-  $('snd').style.opacity = P.sound ? 1 : .4;
+  $('snd').textContent = SND[P.sound]; $('snd').style.opacity = P.sound ? 1 : .5;
   requestAnimationFrame(() => { const m = $('map'); m.scrollTop = at.y - m.clientHeight / 2; });
 }
 
 function sheet(html) { $('sbox').innerHTML = html; $('sheet').classList.remove('hide'); }
 const closeSheet = () => $('sheet').classList.add('hide');
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && !G.on) closeSheet(); });
+
+const diffPick = ctx => `<div class="diff">${DIFF.map((x, i) => `<button data-a="diff" data-d="${i}" data-c="${ctx}" class="${P.diff === i ? 'on' : ''}" style="--c:${x.col}">${x.name}</button>`).join('')}</div><div class="dhint">${DIFF[P.diff].hint}</div>`;
 
 function planetSheet(t) {
   const last = t === 11;
@@ -272,16 +378,27 @@ function planetSheet(t) {
       <div class="row">${last ? '' : `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم جدول ${f(t)} الآن</button>`}<button class="big ghost" data-a="close">حسنًا</button></div>`);
     return;
   }
-  const best = P.best[t] || 0;
+  const dd = DIFF[P.diff], best = P.best[t + '-' + P.diff] || 0;
   sheet(`<h2>${last ? 'الكوكب الأخير: كل الجداول' : 'كوكب جدول ' + f(t)}</h2>
-    <p>أصِب ${f(GOAL)} نيازك صحيحة قبل أن تصل الأرض. لديك ٣ قلوب.${best ? '<br>أفضل نتيجة: ' + f(best) : ''}</p>
+    ${diffPick(t)}
+    <p>أصِب ${f(dd.goal)} نيازك صحيحة قبل أن تصل الأرض.${best ? '<br>أفضل نتيجة في «' + dd.name + '»: ' + f(best) : ''}</p>
     <div class="row"><button class="big gold" data-a="play" data-t="${t}">انطلق!</button>
     ${last ? '' : `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم أولًا</button>`}</div>`);
+}
+function minuteSheet() {
+  const rec = P.minute[P.diff] || 0;
+  sheet(`<h2>تحدي الدقيقة</h2>${diffPick('m')}<p>٦٠ ثانية ونيازك من كل الجداول. كم نيزكًا تصيب؟${rec ? '<br>رقمك القياسي في «' + DIFF[P.diff].name + '»: ' + f(rec) : ''}</p><div class="row"><button class="big gold" data-a="minute">ابدأ التحدي</button></div>`);
 }
 $('sbox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const a = b.dataset.a, t = +b.dataset.t;
-  closeSheet();
+  if (a === 'diff') {
+    P.diff = +b.dataset.d; save();
+    fx(() => [0, 4, 7].slice(0, P.diff + 1).forEach((s, i) => osc('triangle', note(72 + s + P.diff * 5), note(72 + s + P.diff * 5), i * .06, .12, .14)));
+    b.dataset.c === 'm' ? minuteSheet() : planetSheet(+b.dataset.c);
+    return;
+  }
+  sfx.click(); closeSheet();
   if (a === 'play') start(t);
   else if (a === 'learn') openLearn(t);
   else if (a === 'map') home();
@@ -289,74 +406,99 @@ $('sbox').addEventListener('click', e => {
   else if (a === 'minute') start(0);
   else if (a === 'unlock') { P.all = true; save(); renderMap(); }
 });
-$('path').addEventListener('click', e => { const b = e.target.closest('.planet'); if (b) { tone([[660, 0, .06]], 'triangle', .1); planetSheet(+b.dataset.t); } });
-$('minute').addEventListener('click', () => sheet(`<h2>تحدي الدقيقة</h2><p>٦٠ ثانية ونيازك من كل الجداول. كم نيزكًا تصيب؟${P.minute ? '<br>رقمك القياسي: ' + f(P.minute) : ''}</p><div class="row"><button class="big gold" data-a="minute">ابدأ التحدي</button></div>`));
-$('learnBtn').addEventListener('click', () => sheet(`<h2>أي جدول تتعلّم؟</h2><p>اختر رقمًا</p><div class="jumps">${Array.from({length: 10}, (_, i) => `<button data-a="learn" data-t="${i + 1}" class="on">${f(i + 1)}</button>`).join('')}</div>
-  ${P.all ? '' : '<p style="margin-top:16px;font-size:14px">للأهل والمعلمين: <button data-a="unlock" style="text-decoration:underline;color:var(--gold)">افتح كل الكواكب</button></p>'}`));
-$('dig').addEventListener('click', () => { P.ar = !P.ar; save(); renderMap(); });
-$('snd').addEventListener('click', () => { P.sound = !P.sound; save(); renderMap(); tone([[660, 0, .1]], 'triangle', .15); });
+$('path').addEventListener('click', e => { const b = e.target.closest('.planet'); if (b) { sfx.click(); planetSheet(+b.dataset.t); } });
+$('minute').addEventListener('click', () => { sfx.click(); minuteSheet(); });
+$('learnBtn').addEventListener('click', () => { sfx.click(); sheet(`<h2>أي جدول تتعلّم؟</h2><p>اختر رقمًا</p><div class="jumps">${Array.from({length: 10}, (_, i) => `<button data-a="learn" data-t="${i + 1}" class="on">${f(i + 1)}</button>`).join('')}</div>
+  ${P.all ? '' : '<p style="margin-top:16px;font-size:14px">للأهل والمعلمين: <button data-a="unlock" style="text-decoration:underline;color:var(--gold)">افتح كل الكواكب</button></p>'}`); });
+$('dig').addEventListener('click', () => { P.ar = !P.ar; save(); renderMap(); sfx.click(); });
+$('snd').addEventListener('click', () => {
+  P.sound = (P.sound + 2) % 3; save(); renderMap();
+  toast(['بلا صوت', 'المؤثرات فقط', 'الموسيقى والمؤثرات'][P.sound]);
+  if (P.sound) sfx.ok(0);
+});
+function toast(txt) {
+  let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = txt; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+}
 
-/* Game */
-const field = $('field'), fx = $('fx'), fc = fx.getContext('2d');
+/* ---------- Game ---------- */
+const field = $('field'), fxc = $('fx'), fc = fxc.getContext('2d');
 let parts = [], last = 0;
 
 function ask() {
-  const t = G.t;
+  const t = G.t, dd = DIFF[G.d];
   let a, b;
   if (t >= 1 && t <= 10) {
     if (!G.bag.length) G.bag = [1,2,3,4,5,6,7,8,9,10].sort(() => Math.random() - .5);
     a = t; b = G.retry.length && Math.random() < .5 ? G.retry.shift() : G.bag.pop();
-    G.q = Math.random() < .5 ? [b, a] : [a, b];
   } else {
-    a = 2 + Math.floor(Math.random() * 9); b = 1 + Math.floor(Math.random() * 10); G.q = [a, b];
+    a = (G.d === 0 ? 2 : 3) + Math.floor(Math.random() * (G.d === 0 ? 4 : 8)); b = 1 + Math.floor(Math.random() * 10);
   }
-  G.ans = a * b; G.b = b; G.lock = false;
-  $('q').innerHTML = `${f(G.q[0])} × ${f(G.q[1])} = <b>؟</b>`;
-  spawn(options(a, b));
+  G.a = a; G.b = b; G.lock = false;
+  const flip = Math.random() < .5, x = flip ? b : a, y = flip ? a : b;
+  G.miss = Math.random() < dd.missing;
+  if (G.miss) { G.ans = b; G.show = `${f(a)} × <b>؟</b> = ${f(a * b)}`; G.full = `${f(a)} × <b style="color:var(--green)">${f(b)}</b> = ${f(a * b)}`; }
+  else { G.ans = a * b; G.show = `${f(x)} × ${f(y)} = <b>؟</b>`; G.full = `${f(x)} × ${f(y)} = <b style="color:var(--green)">${f(a * b)}</b>`; }
+  $('q').innerHTML = G.show;
+  spawn(G.miss ? factorOptions(b, dd.n) : options(a, b, dd));
 }
 
-function options(a, b) {
-  const ans = a * b, set = new Set([ans]);
-  const near = [ans + a, ans - a, ans + b, ans - b, ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10];
+function options(a, b, dd) {
+  const ans = a * b, set = new Set([ans]), n = dd.n;
+  const rev = +String(ans).split('').reverse().join('');
+  const pools = [
+    [ans + a * 2, ans - a * 2, ans + 10, ans - 10, ans + 15, ans + 20, Math.round(ans / 2), ans * 2],
+    [ans + a, ans - a, ans + b, ans - b, ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10],
+    [ans + 1, ans - 1, ans + 2, ans - 2, ans + a, ans - a, ans + b, ans - b, rev, (a + 1) * b, a * (b + 1)]
+  ];
+  const near = pools[dd.near];
   let guard = 0;
-  while (set.size < 4 && guard++ < 100) { const c = near[Math.floor(Math.random() * near.length)]; if (c > 0) set.add(c); }
-  while (set.size < 4) set.add(1 + Math.floor(Math.random() * 100));
+  while (set.size < n && guard++ < 200) { const c = near[Math.floor(Math.random() * near.length)]; if (c > 0 && c !== ans && (dd.near || Math.abs(c - ans) > 3)) set.add(c); }
+  while (set.size < n) set.add(1 + Math.floor(Math.random() * 100));
+  return [...set].sort(() => Math.random() - .5);
+}
+function factorOptions(b, n) {
+  const set = new Set([b]);
+  const near = [b - 1, b + 1, b - 2, b + 2, b + 3, b - 3];
+  for (const c of near.sort(() => Math.random() - .5)) if (set.size < n && c >= 1 && c <= 12) set.add(c);
   return [...set].sort(() => Math.random() - .5);
 }
 
 function spawn(opts) {
   field.querySelectorAll('.met').forEach(m => m.remove());
-  const W = field.clientWidth, M = Math.max(66, Math.min(100, W / 4.6)), lanes = [.14, .38, .62, .86];
-  const dur = G.t === 0 ? 5.2 : Math.max(3.4, 7.2 - G.streak * .3 - (G.t > 6 && G.t !== 11 ? .6 : 0));
+  const dd = DIFF[G.d], n = opts.length, W = field.clientWidth;
+  const M = Math.max(58, Math.min(100, W / (n + 1.2)));
+  const dur = G.t === 0 ? dd.dur[0] * .75 : Math.max(dd.dur[1], dd.dur[0] - G.streak * .3);
   G.speed = (field.clientHeight + M) / dur;
   G.mets = opts.map((v, i) => {
     const el = document.createElement('button');
-    el.className = 'met'; el.style.setProperty('--m', M + 'px'); el.style.left = (lanes[i] * W) + 'px';
+    el.className = 'met'; el.style.setProperty('--m', M + 'px'); el.style.left = ((i + .5) / n * W) + 'px';
     el.textContent = f(v);
-    const y = -M - Math.random() * 70; el.style.transform = `translateY(${y}px)`;
+    const y = -M - Math.random() * 80; el.style.transform = `translateY(${y}px)`;
     field.appendChild(el);
-    return {el, v, y, M};
+    return {el, v, y, M, wob: G.d === 2 ? Math.random() * 6 : 0};
   });
 }
 
 function hit(m, x, y) {
   if (G.lock || !G.on || !G.started) return;
+  sfx.pew();
   if (m.v === G.ans) {
     G.lock = true; G.streak++; G.right++;
     const mult = G.streak >= 6 ? 3 : G.streak >= 3 ? 2 : 1;
     const bonus = Math.round(Math.max(0, 1 - (m.y + m.M) / field.clientHeight) * 100);
-    const pts = (100 + bonus) * mult; G.score += pts;
-    burst(x, y, ['#ffd23f', '#ff8a00', '#fff', '#2ee08a'], 34);
+    const pts = Math.round((100 + bonus) * mult * DIFF[G.d].mult); G.score += pts;
+    burst(x, y, ['#ffd23f', '#ff8a00', '#fff', '#2ee08a'], 34 + G.streak * 3);
     floatText(x, y, '+' + pts);
     m.el.remove(); G.mets.forEach(o => o !== m && o.el.classList.add('bad'));
-    sfx.ok(Math.min(G.streak, 8)); buddy(true);
-    if (G.streak === 3) comboText('كومبو ×٢ !');
-    else if (G.streak === 6) comboText('كومبو ×٣ !');
-    else if (G.streak > 6 && G.streak % 4 === 0) comboText('لا يمكن إيقافك!');
-    else if (Math.random() < .35) comboText(PRAISE[Math.floor(Math.random() * PRAISE.length)], true);
-    $('q').innerHTML = `${f(G.q[0])} × ${f(G.q[1])} = <b style="color:var(--green)">${f(G.ans)}</b>`;
+    buddy(true);
+    if (G.streak === 3) { comboText('كومبو ×٢ !'); sfx.combo(1); shake(); }
+    else if (G.streak === 6) { comboText('كومبو ×٣ !'); sfx.combo(2); shake(); }
+    else if (G.streak > 6 && G.streak % 4 === 0) { comboText('لا يمكن إيقافك!'); sfx.combo(3); shake(); }
+    else { sfx.ok(G.streak); if (Math.random() < .35) comboText(PRAISE[Math.floor(Math.random() * PRAISE.length)], true); }
+    $('q').innerHTML = G.full;
     hud();
-    if (G.t !== 0 && G.right >= GOAL) { setTimeout(() => end(true), 650); return; }
+    if (G.t !== 0 && G.right >= DIFF[G.d].goal) { setTimeout(() => end(true), 650); return; }
     setTimeout(() => { if (G.on) ask(); }, 600);
   } else miss(m);
 }
@@ -364,23 +506,27 @@ function hit(m, x, y) {
 function miss(m) {
   G.lock = true; G.streak = 0; G.retry.push(G.b);
   if (G.t !== 0) G.lives--;
-  if (m) { m.el.classList.add('bad'); burst(m.el.offsetLeft, m.y + m.M / 2, ['#999', '#555'], 14); }
+  if (m) { m.el.classList.add('bad'); burst(m.el.offsetLeft, m.y + m.M / 2, ['#999', '#555'], 14); sfx.bad(); }
   const right = G.mets.find(o => o.v === G.ans); if (right) right.el.classList.add('show');
-  $('q').innerHTML = `${f(G.q[0])} × ${f(G.q[1])} = <b style="color:var(--green)">${f(G.ans)}</b>`;
-  sfx.bad(); buddy(false);
-  try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+  $('q').innerHTML = G.full;
+  if (G.t !== 0) sfx.heart(G.lives === 1);
+  buddy(false);
+  try { if (navigator.vibrate) navigator.vibrate(G.lives === 1 ? [80, 60, 80] : 120); } catch (e) {}
   hud();
   if (G.t !== 0 && G.lives <= 0) { setTimeout(() => end(false), 1100); return; }
   setTimeout(() => { if (G.on) ask(); }, 1300);
 }
 
 function hud() {
-  const l = Math.max(0, G.lives);
-  $('hearts').innerHTML = G.t === 0 ? '' : '♥'.repeat(l) + `<i>${'♥'.repeat(3 - l)}</i>`;
+  const l = Math.max(0, G.lives), H = DIFF[G.d].hearts;
+  $('hearts').innerHTML = G.t === 0 ? '' : '♥'.repeat(l) + `<i>${'♥'.repeat(H - l)}</i>`;
+  $('hearts').classList.toggle('danger', G.t !== 0 && l === 1);
   $('score').textContent = G.score.toLocaleString('en');
-  if (G.t !== 0) $('prog').style.width = (G.right / GOAL * 100) + '%';
+  $('lvl').textContent = DIFF[G.d].name; $('lvl').style.background = DIFF[G.d].col;
+  if (G.t !== 0) $('prog').style.width = (G.right / DIFF[G.d].goal * 100) + '%';
 }
 
+function shake() { const g = $('game'); g.classList.remove('quake'); void g.offsetWidth; g.classList.add('quake'); }
 function buddy(good) {
   const b = $('buddy'); b.classList.remove('hop', 'sad'); void b.getBoundingClientRect(); b.classList.add(good ? 'hop' : 'sad');
   $('mouth').setAttribute('d', good ? 'M40 62 Q50 72 60 62' : 'M40 68 Q50 60 60 68');
@@ -404,7 +550,7 @@ function burst(x, y, cols, n) {
 }
 function confetti() {
   const W = field.clientWidth || innerWidth;
-  for (let i = 0; i < 150; i++) parts.push({x: Math.random() * W, y: -20 - Math.random() * 300, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 3, life: 3, c: COLORS[i % COLORS.length], r: 5 + Math.random() * 4, sq: true});
+  for (let i = 0; i < 160; i++) parts.push({x: Math.random() * W, y: -20 - Math.random() * 300, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 3, life: 3, c: COLORS[i % COLORS.length], r: 5 + Math.random() * 4, sq: true});
 }
 
 function frame(t) {
@@ -414,7 +560,8 @@ function frame(t) {
     if (G.t === 0) {
       G.left -= dt;
       const s = Math.ceil(G.left); $('timer').textContent = f(Math.max(0, s));
-      if (s !== G.lastSec && s <= 5 && s > 0) sfx.tick();
+      $('timer').classList.toggle('danger', s <= 10);
+      if (s !== G.lastSec && s <= 10 && s > 0) sfx.tick();
       G.lastSec = s;
       $('prog').style.width = Math.min(100, (1 - G.left / 60) * 100) + '%';
       if (G.left <= 0) end(true);
@@ -423,10 +570,11 @@ function frame(t) {
       const H = field.clientHeight - 40;
       for (const m of G.mets) {
         m.y += G.speed * dt;
-        m.el.style.transform = `translateY(${m.y}px)`;
+        const dx = m.wob ? Math.sin(t / 300 + m.wob) * 8 : 0;
+        m.el.style.transform = `translate(${dx}px,${m.y}px)`;
         if (m.v === G.ans && m.y + m.M > H) {
           const g = $('ground'); g.classList.remove('hit'); void g.getBoundingClientRect(); g.classList.add('hit');
-          burst(m.el.offsetLeft, H, ['#ff8a00', '#ff5a5f', '#ffd23f'], 26); sfx.boom();
+          burst(m.el.offsetLeft, H, ['#ff8a00', '#ff5a5f', '#ffd23f'], 30); sfx.boom(); shake();
           m.el.remove(); G.mets = G.mets.filter(o => o !== m);
           miss(null); break;
         }
@@ -434,7 +582,7 @@ function frame(t) {
     }
   }
   const r = devicePixelRatio || 1;
-  fc.setTransform(r, 0, 0, r, 0, 0); fc.clearRect(0, 0, fx.width, fx.height);
+  fc.setTransform(r, 0, 0, r, 0, 0); fc.clearRect(0, 0, fxc.width, fxc.height);
   parts = parts.filter(p => (p.life -= dt * (p.sq ? .5 : 1.4)) > 0);
   for (const p of parts) {
     p.x += p.vx; p.y += p.vy; p.vy += p.sq ? .05 : .25;
@@ -445,10 +593,11 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 
-function sizeFx() { const r = devicePixelRatio || 1; fx.width = field.clientWidth * r; fx.height = field.clientHeight * r; }
+function sizeFx() { const r = devicePixelRatio || 1; fxc.width = field.clientWidth * r; fxc.height = field.clientHeight * r; }
 
 function start(t) {
-  Object.assign(G, {on: true, t, lives: 3, score: 0, streak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0});
+  musicStop();
+  Object.assign(G, {on: true, t, d: P.diff, lives: DIFF[P.diff].hearts, score: 0, streak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0});
   closeSheet(); show('game'); sizeFx(); parts = [];
   const col = COLORS[(t || 11) - 1];
   $('ground').style.background = `radial-gradient(ellipse at 50% 0%,${col},${col}aa 60%,#0a1230)`;
@@ -461,43 +610,54 @@ function start(t) {
   const step = () => {
     if (!G.on) { cd.innerHTML = ''; return; }
     if (n > 0) { cd.innerHTML = `<span>${f(n)}</span>`; sfx.tick(); n--; setTimeout(step, 700); }
-    else { cd.innerHTML = '<span>انطلق!</span>'; sfx.go(); setTimeout(() => { cd.innerHTML = ''; }, 700); G.started = true; ask(); }
+    else { cd.innerHTML = '<span>انطلق!</span>'; sfx.go(); setTimeout(() => { cd.innerHTML = ''; }, 700); G.started = true; musicStart(); ask(); }
   };
   step();
 }
 
 function end(win) {
   if (!G.on) return;
-  G.on = false;
+  G.on = false; musicStop();
   field.querySelectorAll('.met').forEach(m => m.remove());
-  const t = G.t, isMin = t === 0;
+  const t = G.t, isMin = t === 0, dd = DIFF[G.d];
   let stars = 0, rec = false;
-  if (isMin) { rec = G.right > (P.minute || 0); if (rec) P.minute = G.right; }
+  if (isMin) { rec = G.right > (P.minute[G.d] || 0); if (rec) P.minute[G.d] = G.right; }
   else if (win) {
-    stars = Math.max(1, G.lives);
+    const ratio = G.lives / dd.hearts;
+    stars = ratio >= 1 ? 3 : ratio >= .5 ? 2 : 1;
     if (stars > (P.stars[t] || 0)) P.stars[t] = stars;
-    rec = G.score > (P.best[t] || 0); if (rec) P.best[t] = G.score;
+    if (G.d + 1 > (P.medal[t] || 0)) P.medal[t] = G.d + 1;
+    const k = t + '-' + G.d; rec = G.score > (P.best[k] || 0); if (rec) P.best[k] = G.score;
   }
   save();
   const party = (win && !isMin) || rec;
-  if (party) { confetti(); sfx.win(); } else if (!isMin) sfx.lose(); else sfx.go();
+  if (party) { confetti(); sfx.win(); if (rec) sfx.record(); } else if (!isMin) sfx.lose(); else sfx.go();
   const nextT = t >= 1 && t < 11 ? t + 1 : 0;
+  const harder = win && !isMin && stars === 3 && G.d < 2;
   const title = isMin ? `أصبت ${f(G.right)} نيزكًا!` : win ? (stars === 3 ? 'مهمة كاملة!' : 'نجحت المهمة!') : 'انتهت القلوب!';
-  const msg = isMin ? (rec ? 'رقم قياسي جديد!' : `رقمك القياسي ${f(P.minute)}. هل تتجاوزه؟`) :
-    win ? (stars === 3 ? 'بلا أي خطأ. أنت بطل الفضاء!' : 'جرّب مرة أخرى لتجمع ٣ نجوم.') : `أصبت ${f(G.right)} من ${f(GOAL)}. تدرّب في «تعلّم» ثم عُد أقوى!`;
+  const msg = isMin ? (rec ? `رقم قياسي جديد في «${dd.name}»!` : `رقمك القياسي ${f(P.minute[G.d])}. هل تتجاوزه؟`) :
+    win ? (harder ? `بلا أي خطأ! هل تجرؤ على مستوى «${DIFF[G.d + 1].name}»؟` : stars === 3 ? 'بلا أي خطأ. أنت بطل الفضاء!' : 'جرّب مرة أخرى لتجمع ٣ نجوم.') :
+    `أصبت ${f(G.right)} من ${f(dd.goal)}. ${G.d > 0 ? 'جرّب مستوى أسهل، أو ' : ''}تدرّب في «تعلّم» ثم عُد أقوى!`;
   const playNext = win && !isMin && nextT && unlocked(nextT);
   setTimeout(() => sheet(`<div class="res">
+    <div class="tag" style="background:${dd.col}">${dd.name}</div>
     <h2>${title}</h2>
     ${isMin ? '' : `<div class="medal">${[0, 1, 2].map(i => i < stars ? `<b style="animation-delay:${.15 + i * .25}s">★</b>` : '<i>★</i>').join('')}</div>`}
     <div class="pts">${G.score.toLocaleString('en')}</div><div class="best">${rec && !isMin ? 'أفضل نتيجة جديدة!' : ''}</div>
     <p>${msg}</p>
     <div class="row">
+      ${harder ? `<button class="big blue" data-a="harder" data-t="${t}">جرّب «${DIFF[G.d + 1].name}»</button>` : ''}
       ${playNext ? `<button class="big gold" data-a="next" data-t="${nextT}">${nextT === 11 ? 'الكوكب الأخير' : 'الكوكب التالي'}</button>` : ''}
-      <button class="big ${playNext ? 'ghost' : 'gold'}" data-a="${isMin ? 'minute' : 'play'}" data-t="${t}">العب مرة أخرى</button>
+      <button class="big ${playNext || harder ? 'ghost' : 'gold'}" data-a="${isMin ? 'minute' : 'play'}" data-t="${t}">العب مرة أخرى</button>
+      ${!win && !isMin && G.d > 0 ? `<button class="big ghost" data-a="easier" data-t="${t}">جرّب «${DIFF[G.d - 1].name}»</button>` : ''}
       ${!win && !isMin && t <= 10 ? `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم الجدول</button>` : ''}
       <button class="big ghost" data-a="map">الخريطة</button>
     </div></div>`), party ? 700 : 400);
 }
+$('sbox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.a === 'harder' || b.dataset.a === 'easier') { P.diff = Math.max(0, Math.min(2, G.d + (b.dataset.a === 'harder' ? 1 : -1))); save(); start(+b.dataset.t); }
+});
 
 field.addEventListener('pointerdown', e => {
   const el = e.target.closest('.met'); if (!el) return;
@@ -506,10 +666,10 @@ field.addEventListener('pointerdown', e => {
   const r = field.getBoundingClientRect();
   hit(m, e.clientX - r.left, e.clientY - r.top);
 });
-function home() { G.on = false; closeSheet(); show('home'); renderMap(); }
-$('quit').addEventListener('click', home);
+function home() { G.on = false; musicStop(); closeSheet(); show('home'); renderMap(); }
+$('quit').addEventListener('click', () => { sfx.click(); home(); });
 
-/* Learn */
+/* ---------- Learn ---------- */
 const L = {t: 3, k: 4};
 function openLearn(t) { L.t = Math.min(10, t); L.k = 4; show('learn'); renderLearn(); }
 function renderLearn() {
@@ -525,17 +685,18 @@ function renderLearn() {
   $('tip').textContent = TIPS[t];
   $('lplay').textContent = unlocked(t) ? `العب كوكب ${f(t)}` : 'العب أول كوكب مفتوح';
 }
-const blip = () => tone([[400 + L.k * 40, 0, .08]], 'triangle', .12);
+const blip = () => fx(() => osc('triangle', note(60 + L.k * 2), note(60 + L.k * 2), 0, .1, .14));
 $('plus').addEventListener('click', () => { if (L.k < 10) { L.k++; renderLearn(); blip(); } });
 $('minus').addEventListener('click', () => { if (L.k > 1) { L.k--; renderLearn(); blip(); } });
 $('jumps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { L.k = +b.dataset.k; renderLearn(); blip(); } });
 $('lback').addEventListener('click', home);
-$('lplay').addEventListener('click', () => { let t = L.t; while (t > 1 && !unlocked(t)) t--; start(t); });
+$('lplay').addEventListener('click', () => { let t = L.t; while (t > 1 && !unlocked(t)) t--; planetSheet(t); });
 
-document.addEventListener('visibilitychange', () => { last = 0; });
+document.addEventListener('visibilitychange', () => { last = 0; if (document.hidden) musicStop(); else if (G.on && G.started) musicStart(); });
 addEventListener('resize', () => { sizeStars(); if (G.on) sizeFx(); else if (!$('home').classList.contains('hide')) renderMap(); });
 
 sizeStars(); renderMap(); requestAnimationFrame(frame);
+window.__G = G;
 }
 </script>
 </body>
