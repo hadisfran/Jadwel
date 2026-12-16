@@ -134,6 +134,16 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 .timer.danger{color:var(--coral);animation:beat .5s infinite}
 #game.quake{animation:quake .35s}
 @keyframes quake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+#hello{position:absolute;z-index:6;top:calc(max(12px,env(safe-area-inset-top)) + 64px);right:max(14px,env(safe-area-inset-right));max-width:min(330px,calc(100% - 28px));background:#fff7e0;color:#1d1a3a;border-radius:22px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);transform-origin:90% 0;animation:hi .5s cubic-bezier(.3,1.6,.5,1)}
+#hello::before{content:"";position:absolute;top:-12px;right:30px;border:12px solid transparent;border-top:0;border-bottom-color:#fff7e0}
+#hello b{display:block;font-size:22px;line-height:1.2;color:#3d2cc9}
+#hello span{display:block;font-size:16px;line-height:1.35;margin-top:2px}
+#hello button{margin-top:8px;background:var(--gold);border-radius:14px;padding:4px 14px;font-weight:800;box-shadow:0 4px 0 #c99a00}
+#hello.out{animation:bye .3s forwards}
+.me.wave .av{animation:wave 1.2s ease-in-out 2}
+@keyframes hi{from{transform:scale(.2);opacity:0}}
+@keyframes bye{to{transform:scale(.2);opacity:0}}
+@keyframes wave{25%{transform:rotate(-14deg)}50%{transform:rotate(10deg) translateY(-4px)}75%{transform:rotate(-6deg)}}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1a2560;padding:10px 20px;border-radius:99px;font-weight:800;z-index:30;opacity:0;pointer-events:none;white-space:nowrap}
 #toast.on{animation:toast 1.8s}
 @keyframes toast{10%,80%{opacity:1}100%{opacity:0}}
@@ -228,6 +238,17 @@ input.nm:focus{outline:none;border-color:var(--gold)}
 #game .gun{position:absolute;left:50%;bottom:22px;width:46px;margin-left:-23px;z-index:3;transform-origin:50% 70%;transition:transform .08s}
 #field .ground{z-index:1}
 #buddy svg{display:block;width:100%;height:auto}
+@media (orientation:landscape) and (max-height:820px){
+#home .top .pill,#home .top .ico,.me .av{min-height:40px}
+.daily{margin-top:6px;padding:6px 12px;border-radius:18px;box-shadow:0 4px 0 #b8402f}
+.daily.inst{box-shadow:0 4px 0 #2a2f9a}.daily.done{box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.daily .fl{width:34px;height:38px}.daily .fl span{font-size:16px;margin-top:8px}.daily.inst .fl img{width:34px;height:34px;border-radius:9px}
+.daily .tx b{font-size:17px;display:inline}.daily .tx small{display:inline;font-size:13px;margin-inline-start:8px}
+.daily .go{padding:3px 12px}
+.nav{margin-top:6px}.nav button{min-height:46px;flex-direction:row;gap:8px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.nav button.hot{box-shadow:0 4px 0 #c99a00}.nav button svg{width:24px;height:24px}
+#hello{top:calc(max(12px,env(safe-area-inset-top)) + 56px)}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -241,6 +262,7 @@ input.nm:focus{outline:none;border-color:var(--gold)}
     <div class="pill"><span class="s">★</span><span id="total">٠</span></div>
     <button class="ico" id="gear" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.6 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
   </div>
+  <div id="hello" class="hide" role="status"></div>
   <div class="daily inst hide" id="inst"><span class="fl"><img src="icons/icon-192.png" alt=""></span><span class="tx"><b>ثبّت التطبيق</b><small>ليفتح من الشاشة الرئيسية ويعمل بلا إنترنت</small></span><button class="go" id="instGo">ثبّت</button><button class="x" id="instX" aria-label="إخفاء">✕</button></div>
   <button class="daily" id="daily"></button>
   <div id="map"><div id="path"></div></div>
@@ -635,7 +657,7 @@ $('sbox').addEventListener('click', e => {
   if (a === 'tab') { shopSheet(b.dataset.v); sfx.click(); return; }
   if (a === 'item') { buy(b.dataset.v); return; }
   if (a === 'hue') { NEW.hue = +b.dataset.v; sfx.click(); profileForm(); return; }
-  if (a === 'pick') { S.cur = +b.dataset.v; save(); sfx.ok(0); closeSheet(); home(); return; }
+  if (a === 'pick') { S.cur = +b.dataset.v; save(); sfx.ok(0); closeSheet(); home(); greet(); return; }
   if (a === 'newkid') { NEW.hue = S.kids.length % HUES.length; NEW.name = ''; NEW.edit = -1; profileForm(); return; }
   if (a === 'savekid') { saveKid(); return; }
   if (a === 'snd') { S.settings.sound = +b.dataset.v; save(); settingsSheet(); if (S.settings.sound) sfx.ok(0); return; }
@@ -689,8 +711,8 @@ function saveKid() {
   const name = ($('nm').value || '').trim().slice(0, 14);
   if (!name) { $('nm').focus(); $('nm').style.borderColor = 'var(--coral)'; sfx.bad(); return; }
   if (NEW.edit >= 0) { Object.assign(S.kids[NEW.edit], {name, hue: NEW.hue}); }
-  else { S.kids.push(newKid(name, NEW.hue)); S.cur = S.kids.length - 1; }
-  save(); sfx.win(); closeSheet(); home();
+  else { S.kids.push(newKid(name, NEW.hue)); S.cur = S.kids.length - 1; NEW.fresh = true; }
+  save(); sfx.win(); closeSheet(); home(); setTimeout(greet, 900);
 }
 
 /* ---------- Settings and the parents' corner ---------- */
@@ -703,6 +725,62 @@ function settingsSheet() {
     <div class="seg"><button data-a="dig" data-v="1" class="${s.ar ? 'on' : ''}">١٢٣</button><button data-a="dig" data-v="0" class="${s.ar ? '' : 'on'}">123</button></div>
     <div class="row">${standalone() ? '' : '<button class="big gold" data-a="install">ثبّت التطبيق على الجهاز</button>'}<button class="big ghost" data-a="kids">تبديل الطفل</button><button class="big blue" data-a="gate">ركن الأهل</button></div>`);
 }
+
+
+/* ---------- The astronaut greets the child by name ---------- */
+const DEFAULT_NAME = 'بطل الفضاء';
+const callName = () => { const n = (K() && K().name || '').trim(); return n && n !== DEFAULT_NAME ? n : ''; };
+let helloT = 0, helloSay = '';
+function greet() {
+  if (!S.kids.length || $('home').classList.contains('hide')) return;
+  const k = K(), n = callName(), h = new Date().getHours();
+  const hi = h >= 4 && h < 12 ? 'صباح الخير' : h < 18 ? 'مساء الخير' : 'مساء النور';
+  let title, line, btn = '';
+  if (!n) { title = 'أهلًا يا بطل!'; line = 'ما اسمك؟ اكتبه لأناديك به في كل رحلة.'; btn = '<button data-h="name">اكتب اسمك</button>'; }
+  else {
+    const first = NEW.fresh; NEW.fresh = false;
+    title = first ? `أهلًا بك يا ${n}!` : `${hi} يا ${n}!`;
+    const s = streakNow(k), done = k.daily.last === today(), opts = [];
+    let next = 0; for (let t = 1; t <= 11 && !next; t++) if (unlocked(t) && !(k.stars[t] > 0)) next = t;
+    if (first) opts.push('أنا رائد فضائك، وسأرافقك في رحلة جدول الضرب. هيا نبدأ!');
+    else {
+      if (!done) opts.push(s >= 2 ? `شعلتك ${days(s)}، لا تدعها تنطفئ! مهمة اليوم تنتظرك 🔥` : 'مهمة اليوم تنتظرك، هل أنت جاهز؟ 🔥');
+      if (done) opts.push('أنجزت مهمة اليوم، أنت بطل حقيقي! ⭐');
+      if (next && next <= 10) opts.push(`كوكب جدول ${f(next)} ينتظرك، هيا ننطلق! 🚀`);
+      if (next === 11) opts.push('بقي الكوكب الأخير «كل الجداول»، أنت قريب جدًا! 🏆');
+      opts.push('اشتقت إليك! هيا نصطد بعض النيازك ☄️');
+    }
+    line = opts[Math.floor(Math.random() * opts.length)];
+  }
+  const el = $('hello');
+  el.innerHTML = `<b>${esc(title)}</b><span>${esc(line)}</span>${btn}`;
+  el.classList.remove('hide', 'out'); void el.offsetWidth;
+  const me = $('me'); me.classList.remove('wave'); void me.offsetWidth; me.classList.add('wave');
+  fx(() => [76, 79, 84].forEach((m, i) => osc('triangle', note(m), note(m), i * .09, .18, .12)));
+  helloSay = n ? `${title.replace('!', '')}. ${line.replace(/[^\u0600-\u06FF\s،.؟!«»0-9]/g, '')}` : '';
+  clearTimeout(helloT); helloT = setTimeout(hideHello, btn ? 12000 : 7000);
+}
+function hideHello() {
+  const el = $('hello'); if (el.classList.contains('hide')) return;
+  el.classList.add('out'); setTimeout(() => el.classList.add('hide'), 300);
+}
+$('hello').addEventListener('click', e => {
+  if (e.target.dataset.h === 'name') { const k = K(); NEW.name = ''; NEW.hue = k.hue; NEW.edit = S.cur; profileForm(); }
+  hideHello();
+});
+/* Read the greeting aloud once, at the first touch (browsers only allow speech after one). */
+function speakHello() {
+  const txt = helloSay; helloSay = '';
+  if (!txt || !S.settings.sound || !window.speechSynthesis || $('hello').classList.contains('hide')) return;
+  try {
+    const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang));
+    if (!v) return;
+    const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = .95; u.pitch = 1.25;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', speakHello, true);
+try { window.speechSynthesis && speechSynthesis.getVoices(); } catch (e) {}
 
 /* ---------- Install as an app ---------- */
 let installEvt = null;
@@ -908,7 +986,7 @@ function hit(m, x, y) {
     if (G.streak === 3) { comboText('كومبو ×٢ !'); sfx.combo(1); shake(); }
     else if (G.streak === 6) { comboText('كومبو ×٣ !'); sfx.combo(2); shake(); }
     else if (G.streak > 6 && G.streak % 4 === 0) { comboText('لا يمكن إيقافك!'); sfx.combo(3); shake(); }
-    else { sfx.ok(G.streak); setTimeout(sfx.coin, 140); if (Math.random() < .35) comboText(PRAISE[Math.floor(Math.random() * PRAISE.length)], true); }
+    else { sfx.ok(G.streak); setTimeout(sfx.coin, 140); if (Math.random() < .35) { const w = PRAISE[Math.floor(Math.random() * PRAISE.length)].replace('!', ''), n = callName(); comboText(n && n.length <= 8 && Math.random() < .5 ? `${w} يا ${n}!` : w + '!', true); } }
     $('q').innerHTML = G.full;
     hud();
     if (G.t !== 0 && G.right >= goal()) { setTimeout(() => end(true), 650); return; }
@@ -1016,7 +1094,7 @@ function start(t) {
   musicStop();
   const k = K();
   Object.assign(G, {on: true, t, d: k.diff, lives: DIFF[k.diff].hearts, score: 0, coins: 0, streak: 0, maxStreak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0, sec: 0, pool: t === 12 ? weakTables() : []});
-  closeSheet(); show('game'); sizeFx(); parts = []; beam = null; wake(true);
+  closeSheet(); $('hello').classList.add('hide'); show('game'); sizeFx(); parts = []; beam = null; wake(true);
   $('buddy').innerHTML = buddySVG(k.hue, k.acc, true);
   $('gun').innerHTML = rocketSVG(k.rocket); $('gun').style.transform = '';
   const col = t === 12 ? '#ff8a00' : COLORS[(t || 11) - 1];
@@ -1063,10 +1141,10 @@ function end(win) {
   if (gained) setTimeout(sfx.cash, party ? 1900 : 600);
   const nextT = t >= 1 && t < 11 ? t + 1 : 0;
   const harder = win && !isMin && !isDay && stars === 3 && G.d < 2;
-  const title = isMin ? `أصبت ${f(G.right)} نيزكًا!` : isDay ? (win ? (dayDone ? `شعلة ${days(k.daily.streak)}!` : 'أحسنت التدريب!') : 'كادت تنجح!') : win ? (stars === 3 ? 'مهمة كاملة!' : 'نجحت المهمة!') : 'انتهت القلوب!';
+  const nm = callName(), title = isMin ? `أصبت ${f(G.right)} نيزكًا${nm ? ' يا ' + nm : ''}!` : isDay ? (win ? (dayDone ? `شعلة ${days(k.daily.streak)}!` : 'أحسنت التدريب!') : 'كادت تنجح!') : win ? (stars === 3 ? (nm ? `مهمة كاملة يا ${nm}!` : 'مهمة كاملة!') : (nm ? `أحسنت يا ${nm}!` : 'نجحت المهمة!')) : 'انتهت القلوب!';
   const msg = isMin ? (rec ? `رقم قياسي جديد في «${dd.name}»!` : `رقمك القياسي ${f(k.minute[G.d])}. هل تتجاوزه؟`) :
     isDay ? (win ? (dayDone ? 'أنجزت مهمة اليوم. عُد غدًا لتكبر الشعلة!' : 'المهمة منجزة اليوم، وهذا تدريب إضافي رائع.') : 'حاول مرة أخرى، فالمهمة تنتظرك اليوم.') :
-    win ? (harder ? `بلا أي خطأ! هل تجرؤ على مستوى «${DIFF[G.d + 1].name}»؟` : stars === 3 ? 'بلا أي خطأ. أنت بطل الفضاء!' : 'جرّب مرة أخرى لتجمع ٣ نجوم.') :
+    win ? (harder ? `بلا أي خطأ! هل تجرؤ على مستوى «${DIFF[G.d + 1].name}»؟` : stars === 3 ? `بلا أي خطأ. أنت بطل الفضاء${nm ? ' يا ' + nm : ''}!` : 'جرّب مرة أخرى لتجمع ٣ نجوم.') :
     `أصبت ${f(G.right)} من ${f(goal())}. ${G.d > 0 ? 'جرّب مستوى أسهل، أو ' : ''}تدرّب في «تعلّم» ثم عُد أقوى!`;
   const playNext = win && !isMin && !isDay && nextT && unlocked(nextT);
   setTimeout(() => sheet(`<div class="res">
@@ -1125,7 +1203,7 @@ document.addEventListener('visibilitychange', () => { last = 0; if (document.hid
 addEventListener('resize', () => { sizeStars(); if (G.on) sizeFx(); else if (!$('home').classList.contains('hide')) renderMap(); });
 
 sizeStars(); requestAnimationFrame(frame);
-if (S.kids.length) { save(); renderMap(); showInstall(); } else { NEW.hue = 0; kidsSheet(); }
+if (S.kids.length) { save(); renderMap(); showInstall(); setTimeout(greet, 700); } else { NEW.hue = 0; kidsSheet(); }
 window.__G = G;
 }
 </script>

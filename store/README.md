@@ -9,7 +9,7 @@
 | الحقل | القيمة |
 |---|---|
 | اسم الحزمة (لا يتغيّر أبدًا) | `io.github.hadisfran.jadwel` |
-| الإصدار | 1.0 (versionCode 1) |
+| الإصدار | 1.1 (versionCode 2) |
 | يستهدف | Android 16 (API 36)، ويعمل من Android 7 (API 24) |
 | الصلاحيات | لا شيء |
 | سياسة الخصوصية | https://hadisfran.github.io/Jadwel/kids/privacy.html |
