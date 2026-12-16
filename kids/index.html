@@ -144,6 +144,15 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 @keyframes hi{from{transform:scale(.2);opacity:0}}
 @keyframes bye{to{transform:scale(.2);opacity:0}}
 @keyframes wave{25%{transform:rotate(-14deg)}50%{transform:rotate(10deg) translateY(-4px)}75%{transform:rotate(-6deg)}}
+.planet.mine{width:clamp(120px,32vw,150px)}
+.planet.mine .ball{background:radial-gradient(circle at 35% 30%,#d7b8ff,#9b5cff 45%,#5b2bc4);animation:glow 2.4s ease-in-out infinite}
+.planet.mine .ball::after{border-color:rgba(255,210,63,.75);border-width:6px}
+.planet.mine .ball svg{width:62%;position:relative;z-index:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.planet.mine .crown{position:absolute;top:-30px;left:50%;width:56px;margin-left:-28px;z-index:2;animation:hover 2s ease-in-out infinite}
+.planet.mine .nm2{margin-top:6px;background:linear-gradient(90deg,#ffd23f,#ff9d2e);color:#1d1a3a;font-weight:800;font-size:17px;line-height:1.5;padding:1px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 0 #b36b00}
+@keyframes glow{50%{box-shadow:inset -12px -14px 0 rgba(0,0,0,.22),inset 8px 8px 0 rgba(255,255,255,.18),0 0 0 12px rgba(155,92,255,.25),0 0 50px rgba(200,150,255,.6)}}
+.facts2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.facts2 span{background:rgba(155,92,255,.22);border:1px solid rgba(200,160,255,.5);border-radius:12px;padding:2px 12px;font-weight:800}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1a2560;padding:10px 20px;border-radius:99px;font-weight:800;z-index:30;opacity:0;pointer-events:none;white-space:nowrap}
 #toast.on{animation:toast 1.8s}
 @keyframes toast{10%,80%{opacity:1}100%{opacity:0}}
@@ -350,6 +359,7 @@ const BADGES = [
   {id: 'five', g: '٥', name: 'مستكشف', how: 'نجوم في ٥ كواكب'},
   {id: 'ten', g: '١٠', name: 'سيد الجداول', how: 'نجوم في الجداول العشرة'},
   {id: 'final', g: '★', name: 'الكوكب الأخير', how: 'انجح في «كل الجداول»'},
+  {id: 'mine', g: '♛', name: 'سيّد كوكبه', how: 'انجح في كوكبك الخاص'},
   {id: 'flash', g: '٢٠', name: 'البرق', how: '٢٠ في تحدي الدقيقة'},
   {id: 'day3', g: '٣ي', name: 'مثابر', how: '٣ أيام متتالية'},
   {id: 'day7', g: '٧ي', name: 'أسبوع كامل', how: '٧ أيام متتالية'},
@@ -382,7 +392,8 @@ const save = () => { try { localStorage.setItem('jadwel.v3', JSON.stringify(S));
 const K = () => S.kids[S.cur] || S.kids[0];
 const f = n => S.settings.ar ? String(n).replace(/\d/g, d => AR[d]) : String(n);
 const totalStars = () => Object.values(K().stars).reduce((a, b) => a + b, 0);
-const unlocked = t => K().all || t === 1 || (K().stars[t - 1] || 0) > 0;
+const MINE = 13;
+const unlocked = t => K().all || t === 1 || t === MINE || (K().stars[t - 1] || 0) > 0;
 const show = id => ['home', 'game', 'learn'].forEach(s => $(s).classList.toggle('hide', s !== id));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const dayKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -556,7 +567,7 @@ function checkBadges() {
   const has = {
     win: st.length > 0, perfect: Object.values(k.stars).some(s => s >= 3), fire: !!k.badges.fire || (G.maxStreak || 0) >= 6,
     hard: Object.values(k.medal).some(m => m >= 3), five: st.filter(t => t <= 10).length >= 5,
-    ten: [1,2,3,4,5,6,7,8,9,10].every(t => k.stars[t] > 0), final: k.stars[11] > 0, flash: mins.some(m => m >= 20),
+    ten: [1,2,3,4,5,6,7,8,9,10].every(t => k.stars[t] > 0), final: k.stars[11] > 0, mine: k.stars[13] > 0, flash: mins.some(m => m >= 20),
     day3: k.daily.best >= 3, day7: k.daily.best >= 7, hits: k.stats.hits >= 100, rich: k.earned >= 500, shop: k.owned.length > 2
   };
   const fresh = BADGES.filter(b => has[b.id] && !k.badges[b.id]);
@@ -581,23 +592,40 @@ function renderTop() {
 function renderMap() {
   if (!S.kids.length) return;
   renderTop();
-  const k = K(), path = $('path'), W = Math.min(520, $('map').clientWidth), N = 11, gap = 150;
-  path.style.height = (N * gap + 60) + 'px';
-  const pts = Array.from({length: N}, (_, i) => ({x: W / 2 + Math.sin(i * 1.15) * W * .28, y: (N - i - .5) * gap + 30}));
+  const k = K(), path = $('path'), W = Math.min(520, $('map').clientWidth), N = 12, gap = 150;
+  path.style.height = (N * gap + 100) + 'px';
+  const pts = Array.from({length: N}, (_, i) => ({x: W / 2 + Math.sin(i * 1.15) * W * .28, y: (N - i - .5) * gap + 70}));
   let d = `M${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < N; i++) { const a = pts[i - 1], b = pts[i]; d += ` C${a.x} ${a.y - gap / 2} ${b.x} ${b.y + gap / 2} ${b.x} ${b.y}`; }
   let next = 0;
-  for (let t = 1; t <= N && !next; t++) if (unlocked(t) && !(k.stars[t] > 0)) next = t;
+  for (let t = 1; t <= 11 && !next; t++) if (unlocked(t) && !(k.stars[t] > 0)) next = t;
   const h = pts.map((p, i) => {
+    if (i === 11) return minePlanet(p);
     const t = i + 1, last = t === 11, lock = !unlocked(t), s = k.stars[t] || 0, md = k.medal[t];
     return `<button class="planet ${lock ? 'lock' : ''} ${t === next ? 'next' : ''}" data-t="${t}" style="left:${p.x}px;top:${p.y}px" aria-label="${last ? 'كل الجداول' : 'جدول ' + t}">
       <span class="ball" style="background:radial-gradient(circle at 35% 30%,${COLORS[i]}cc,${COLORS[i]} 60%)">${last ? '★' : f(t)}${md ? `<em class="md" style="background:${DIFF[md - 1].col}">${DIFF[md - 1].name}</em>` : ''}</span>
       <span class="st">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></span></button>`;
   }).join('');
-  const at = pts[(next || N) - 1];
+  const at = pts[(next || 11) - 1];
   path.innerHTML = `<svg class="trail"><path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round" fill="none"/></svg>${h}${rocketSVG(k.rocket, 'rocket')}`;
   const rk = path.querySelector('.rocket'); rk.style.left = (at.x + (at.x > W / 2 ? -66 : 66)) + 'px'; rk.style.top = (at.y - 10) + 'px';
   requestAnimationFrame(() => { const m = $('map'); m.scrollTop = at.y - m.clientHeight / 2; });
+}
+const mineName = () => callName() ? 'كوكب ' + callName() : 'كوكبي';
+function minePlanet(p) {
+  const k = K(), s = k.stars[MINE] || 0, md = k.medal[MINE];
+  return `<button class="planet mine" data-t="${MINE}" style="left:${p.x}px;top:${p.y}px" aria-label="${esc(mineName())}">
+    <span class="ball"><svg class="crown" viewBox="0 0 64 40"><path d="M4 36 L8 8 L22 22 L32 2 L42 22 L56 8 L60 36Z" fill="#ffd23f" stroke="#b37b00" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="26" r="4" fill="#ff5a5f"/><circle cx="16" cy="29" r="3" fill="#3d6bff"/><circle cx="48" cy="29" r="3" fill="#2ee08a"/></svg>${buddySVG(k.hue, k.acc)}${md ? `<em class="md" style="background:${DIFF[md - 1].col}">${DIFF[md - 1].name}</em>` : ''}</span>
+    <span class="nm2">${esc(mineName())}</span><span class="st">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></span></button>`;
+}
+/* The facts this child misses most, from their own answers. */
+function myFacts() {
+  return Object.entries(K().stats.f).filter(([, v]) => v[1] > 0).sort((a, b) => (b[1][1] - b[1][0] * .2) - (a[1][1] - a[1][0] * .2)).slice(0, 8).map(([key]) => key.split('x').map(Number));
+}
+function showMine() {
+  const m = $('map'), el = $('path').querySelector('.planet.mine');
+  if (el) m.scrollTo({top: el.offsetTop - m.clientHeight / 2, behavior: 'smooth'});
+  setTimeout(() => planetSheet(MINE), 700);
 }
 
 function sheet(html) { $('sbox').innerHTML = html; $('sheet').classList.remove('hide'); $('sbox').scrollTop = 0; }
@@ -608,6 +636,16 @@ const diffPick = ctx => `<div class="diff">${DIFF.map((x, i) => `<button data-a=
 
 function planetSheet(t) {
   const last = t === 11, k = K();
+  if (t === MINE) {
+    if (!k.seenMine) { k.seenMine = 1; save(); }
+    const dd = DIFF[k.diff], best = k.best[t + '-' + k.diff] || 0, fs = myFacts().slice(0, 6);
+    sheet(`<h2>${esc(mineName())} 👑</h2><div style="width:96px;margin:4px auto">${buddySVG(k.hue, k.acc)}</div>
+      <p>كوكبك الخاص! نيازكه مصنوعة من الأسئلة التي تحتاج إليها أنت${fs.length ? ':' : '، ومن جداولك الأصعب.'}</p>
+      ${fs.length ? `<div class="facts2">${fs.map(([a, b]) => `<span>${f(a)} × ${f(b)}</span>`).join('')}</div>` : ''}
+      ${diffPick(t)}<p>أصِب ${f(12)} نيزكًا لتصير سيّد كوكبك.${best ? '<br>أفضل نتيجة في «' + dd.name + '»: ' + f(best) : ''}</p>
+      <div class="row"><button class="big gold" data-a="play" data-t="${t}">انطلق إلى ${esc(mineName())}!</button></div>`);
+    return;
+  }
   if (!unlocked(t)) {
     sheet(`<h2>الكوكب مقفل</h2><p>اجمع نجمة واحدة على الأقل في كوكب ${f(t - 1)} لتفتحه.</p>
       <div class="row">${last ? '' : `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم جدول ${f(t)} الآن</button>`}<button class="big ghost" data-a="close">حسنًا</button></div>`);
@@ -751,6 +789,7 @@ function greet() {
       opts.push('اشتقت إليك! هيا نصطد بعض النيازك ☄️');
     }
     line = opts[Math.floor(Math.random() * opts.length)];
+    if (!first && !k.seenMine) { line = `صنعتُ لك كوكبًا جديدًا يحمل اسمك: «${mineName()}»! تجده في أعلى الخريطة 👑`; btn = '<button data-h="mine">خذني إليه</button>'; }
   }
   const el = $('hello');
   el.innerHTML = `<b>${esc(title)}</b><span>${esc(line)}</span>${btn}`;
@@ -765,6 +804,7 @@ function hideHello() {
   el.classList.add('out'); setTimeout(() => el.classList.add('hide'), 300);
 }
 $('hello').addEventListener('click', e => {
+  if (e.target.dataset.h === 'mine') showMine();
   if (e.target.dataset.h === 'name') { const k = K(); NEW.name = ''; NEW.hue = k.hue; NEW.edit = S.cur; profileForm(); }
   hideHello();
 });
@@ -908,6 +948,10 @@ function ask() {
   if (t >= 1 && t <= 10) {
     if (!G.bag.length) G.bag = [1,2,3,4,5,6,7,8,9,10].sort(() => Math.random() - .5);
     a = t; b = G.retry.length && Math.random() < .5 ? G.retry.shift() : G.bag.pop();
+  } else if (t === MINE) {
+    if (G.retry.length && Math.random() < .5) [a, b] = G.retry.shift();
+    else if (G.facts.length && Math.random() < .65) { [a, b] = G.facts[Math.floor(Math.random() * G.facts.length)]; if (a === G.a && b === G.b) [a, b] = [b, a]; }
+    else { a = G.pool[Math.floor(Math.random() * G.pool.length)]; b = 2 + Math.floor(Math.random() * 9); }
   } else if (t === 12) {
     a = G.pool[Math.floor(Math.random() * G.pool.length)];
     if (G.retry.length && Math.random() < .5) { [a, b] = G.retry.shift(); } else b = 2 + Math.floor(Math.random() * 9);
@@ -993,9 +1037,9 @@ function hit(m, x, y) {
     setTimeout(() => { if (G.on) ask(); }, 600);
   } else miss(m);
 }
-const goal = () => G.t === 12 ? 12 : DIFF[G.d].goal;
+const goal = () => G.t === 12 || G.t === MINE ? 12 : DIFF[G.d].goal;
 function miss(m) {
-  G.lock = true; G.streak = 0; G.retry.push(G.t === 12 ? [G.a, G.b] : G.b);
+  G.lock = true; G.streak = 0; G.retry.push(G.t === 12 || G.t === MINE ? [G.a, G.b] : G.b);
   record(false);
   if (G.t !== 0) G.lives--;
   if (m) { m.el.classList.add('bad'); burst(m.el.offsetLeft, m.y + m.M / 2, ['#999', '#555'], 14); sfx.bad(); }
@@ -1093,15 +1137,15 @@ function sizeFx() { const r = devicePixelRatio || 1; fxc.width = field.clientWid
 function start(t) {
   musicStop();
   const k = K();
-  Object.assign(G, {on: true, t, d: k.diff, lives: DIFF[k.diff].hearts, score: 0, coins: 0, streak: 0, maxStreak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0, sec: 0, pool: t === 12 ? weakTables() : []});
+  Object.assign(G, {on: true, t, d: k.diff, lives: DIFF[k.diff].hearts, score: 0, coins: 0, streak: 0, maxStreak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0, sec: 0, pool: t === 12 || t === MINE ? weakTables() : [], facts: t === MINE ? myFacts() : []});
   closeSheet(); $('hello').classList.add('hide'); show('game'); sizeFx(); parts = []; beam = null; wake(true);
   $('buddy').innerHTML = buddySVG(k.hue, k.acc, true);
   $('gun').innerHTML = rocketSVG(k.rocket); $('gun').style.transform = '';
-  const col = t === 12 ? '#ff8a00' : COLORS[(t || 11) - 1];
+  const col = t === 12 ? '#ff8a00' : t === MINE ? '#9b5cff' : COLORS[(t || 11) - 1];
   $('ground').style.background = `radial-gradient(ellipse at 50% 0%,${col},${col}aa 60%,#0a1230)`;
   $('timer').classList.toggle('hide', t !== 0); $('timer').textContent = f(60);
   $('prog').style.width = '0';
-  $('q').textContent = t === 0 ? 'تحدي الدقيقة' : t === 11 ? 'كل الجداول' : t === 12 ? 'مهمة اليوم' : `جدول ${f(t)}`;
+  $('q').textContent = t === MINE ? mineName() : t === 0 ? 'تحدي الدقيقة' : t === 11 ? 'كل الجداول' : t === 12 ? 'مهمة اليوم' : `جدول ${f(t)}`;
   field.querySelectorAll('.met').forEach(m => m.remove());
   hud();
   const cd = $('count'); let n = 3;
