@@ -56,9 +56,9 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 /* Game */
 #game{padding:0}
 .hud{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 14px 6px;z-index:3}
-.hearts{font-size:26px;letter-spacing:2px;color:var(--coral);line-height:1}
+.hearts{font-size:clamp(17px,4.6vw,26px);letter-spacing:1px;white-space:nowrap;color:var(--coral);line-height:1}
 .hearts i{color:rgba(255,255,255,.2);font-style:normal}
-.score{flex:1;text-align:center;font-weight:800;font-size:26px;direction:ltr}
+.score{flex:1;min-width:0;text-align:center;font-weight:800;font-size:clamp(19px,5.4vw,26px);direction:ltr}
 .timer{font-weight:800;font-size:24px;color:var(--gold);min-width:56px;text-align:center}
 .prog{height:10px;margin:0 14px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;z-index:3}
 .prog div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff9d2e);border-radius:99px;transition:width .3s}
@@ -126,6 +126,89 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1a2560;padding:10px 20px;border-radius:99px;font-weight:800;z-index:30;opacity:0;pointer-events:none;white-space:nowrap}
 #toast.on{animation:toast 1.8s}
 @keyframes toast{10%,80%{opacity:1}100%{opacity:0}}
+/* v3: profiles, daily mission, coins, shop, badges, parents */
+.me{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:start}
+.me .av{width:48px;height:48px;flex:none;border-radius:50%;background:var(--card);padding:2px}
+.me b{display:block;font-size:20px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;color:var(--gold);font-size:13px;font-weight:700;line-height:1.2}
+.coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#ffcc00 45%,#d99a00);box-shadow:inset -2px -2px 0 rgba(0,0,0,.18);vertical-align:-.12em}
+.daily{display:flex;align-items:center;gap:12px;margin-top:10px;background:linear-gradient(90deg,#ff8a00,#ff5a5f);border-radius:22px;padding:10px 14px;text-align:start;box-shadow:0 6px 0 #b8402f;width:100%}
+.daily.done{background:var(--card);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.daily .fl{flex:none;width:46px;height:52px;position:relative;display:grid;place-items:center}
+.daily .fl svg{position:absolute;inset:0;width:100%;height:100%}
+.daily .fl span{position:relative;font-weight:800;font-size:20px;color:#fff;margin-top:12px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.daily .tx{flex:1;min-width:0}
+.daily .tx b{display:block;font-size:19px;line-height:1.15}
+.daily .tx small{display:block;font-size:14px;opacity:.92;line-height:1.3}
+.daily .go{flex:none;background:#fff;color:#c2410c;font-weight:800;border-radius:16px;padding:6px 14px}
+.daily.done .go{background:var(--green);color:#063}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.nav button{min-height:66px;border-radius:20px;background:var(--card);box-shadow:0 5px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:15px;position:relative}
+.nav button svg{width:28px;height:28px}
+.nav button.hot{background:var(--gold);color:#1d1a3a;box-shadow:0 5px 0 #c99a00}
+.nav .dot{position:absolute;top:6px;left:12px;width:12px;height:12px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px #14205a}
+.sheet .box{max-height:90vh;overflow-y:auto}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;background:var(--card);border-radius:18px;padding:5px;margin:8px 0 14px}
+.seg button{min-height:46px;border-radius:14px;font-weight:800;font-size:16px}
+.seg button.on{background:#3d6bff;color:#fff}
+.lbl{color:var(--soft);font-size:15px;text-align:start;margin-top:4px}
+/* Profiles */
+.kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.kid{background:var(--card);border-radius:24px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.kid svg{width:76px;height:76px}
+.kid b{font-size:20px;line-height:1.1}
+.kid small{color:var(--gold);font-weight:700}
+.kid.add{border:3px dashed rgba(255,255,255,.25);background:transparent;box-shadow:none;justify-content:center;font-weight:800;color:var(--soft);min-height:150px}
+.kid.add span{font-size:46px;line-height:1}
+input.nm{width:100%;font:inherit;font-size:22px;font-weight:700;text-align:center;color:var(--ink);background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.2);border-radius:18px;padding:10px;margin:10px 0}
+input.nm:focus{outline:none;border-color:var(--gold)}
+.hues{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+.hues button{width:58px;height:58px;border-radius:50%;padding:3px;background:var(--card)}
+.hues button.on{box-shadow:0 0 0 4px var(--gold)}
+.hues svg{width:100%;height:100%}
+/* Shop */
+.wallet{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:22px;background:var(--card);border-radius:99px;padding:4px 16px;margin:6px 0}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.item{background:var(--card);border-radius:20px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid transparent}
+.item svg{width:64px;height:64px}
+.item .rk{width:40px;height:64px}
+.item b{font-size:15px;line-height:1.1}
+.item .pr{font-weight:800;font-size:15px;display:flex;align-items:center;gap:4px}
+.item.own .pr{color:var(--soft)}
+.item.eq{border-color:var(--green)}
+.item.eq .pr{color:var(--green)}
+.item.poor{opacity:.55}
+/* Badges */
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}
+.badge .m{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;color:#1d1a3a;background:radial-gradient(circle at 35% 30%,#fff2a8,#ffcc00 50%,#d99a00);box-shadow:inset -4px -5px 0 rgba(0,0,0,.18),0 0 0 4px rgba(255,210,63,.25)}
+.badge b{font-size:14px;line-height:1.15}
+.badge small{font-size:12px;color:var(--soft);line-height:1.2}
+.badge.off .m{background:rgba(255,255,255,.08);color:rgba(255,255,255,.25);box-shadow:none}
+.badge.off b{color:var(--soft)}
+/* Report */
+.rep{text-align:start}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.kpis div{background:var(--card);border-radius:16px;padding:8px;text-align:center}
+.kpis b{display:block;font-size:26px;line-height:1.1}
+.kpis small{color:var(--soft);font-size:13px}
+.bars{display:grid;gap:6px}
+.bar2{display:grid;grid-template-columns:minmax(4.8em,auto) minmax(0,1fr) 3em;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.bar2 .tr{height:18px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.bar2 .tr i{display:block;height:100%;border-radius:99px}
+.bar2 span:last-child{text-align:end;color:var(--soft);font-size:15px}
+.rep h3{margin:18px 0 6px;font-size:20px}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.facts span{background:rgba(255,90,95,.15);border:2px solid rgba(255,90,95,.4);border-radius:14px;padding:4px 12px;font-weight:700}
+.facts small{color:var(--soft);font-weight:500}
+.advice{background:rgba(46,224,138,.12);border:2px solid rgba(46,224,138,.35);border-radius:16px;padding:10px 14px;margin-top:14px}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mini button{flex:1 1 40%;min-height:48px;border-radius:16px;background:var(--card);font-weight:700;font-size:16px}
+.mini button.red{color:#ff9a9d}
+.earn{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:22px;color:var(--gold);margin:2px 0 6px}
+#game .gun{position:absolute;left:50%;bottom:22px;width:46px;margin-left:-23px;z-index:3;transform-origin:50% 70%;transition:transform .08s}
+#field .ground{z-index:1}
+#buddy svg{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -134,15 +217,18 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 
 <section class="screen" id="home">
   <div class="top">
-    <h1>رحلة <span>الضرب</span></h1>
+    <button class="me" id="me" aria-label="الملف"><span class="av" id="av"></span><span><b id="kname"></b><small id="rank"></small></span></button>
+    <div class="pill"><span class="coin"></span><span id="coins">٠</span></div>
     <div class="pill"><span class="s">★</span><span id="total">٠</span></div>
-    <button class="ico" id="snd" aria-label="الصوت">♪</button>
-    <button class="ico" id="dig" aria-label="شكل الأرقام">١٢٣</button>
+    <button class="ico" id="gear" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.6 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
   </div>
+  <button class="daily" id="daily"></button>
   <div id="map"><div id="path"></div></div>
-  <div class="modes">
-    <button class="big gold" id="minute">تحدي الدقيقة</button>
-    <button class="big ghost" id="learnBtn">تعلّم</button>
+  <div class="nav">
+    <button class="hot" id="minute"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13V8.5M9.5 2.5h5M19 6l-1.5 1.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>الدقيقة</button>
+    <button id="learnBtn"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="7" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="6" cy="13" r="2.2"/><circle cx="12" cy="13" r="2.2"/><circle cx="18" cy="13" r="2.2"/><circle cx="6" cy="19" r="2.2" opacity=".35"/><circle cx="12" cy="19" r="2.2" opacity=".35"/><circle cx="18" cy="19" r="2.2" opacity=".35"/></g></svg>تعلّم</button>
+    <button id="shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z" fill="currentColor"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>المتجر</button>
+    <button id="badgesBtn"><svg viewBox="0 0 24 24"><path d="M8 2h3l1 5-3 1zM16 2h-3l-1 5 3 1z" fill="currentColor" opacity=".6"/><circle cx="12" cy="15" r="6.5" fill="currentColor"/><path d="M12 11.5l1 2.2 2.4.2-1.8 1.6.6 2.3-2.2-1.3-2.2 1.3.6-2.3-1.8-1.6 2.4-.2z" fill="#14205a"/></svg>الأوسمة</button>
   </div>
 </section>
 
@@ -152,20 +238,15 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
     <div class="hearts" id="hearts"></div>
     <div class="lvl" id="lvl"></div>
     <div class="score" id="score">0</div>
+    <div class="pill" style="min-height:36px;padding:2px 10px"><span class="coin"></span><span id="gcoins">٠</span></div>
     <div class="timer hide" id="timer"></div>
   </div>
   <div class="prog"><div id="prog"></div></div>
   <div class="qbar">
-    <svg id="buddy" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="54" r="40" fill="#e9ecff" stroke="#9aa6e8" stroke-width="5"/>
-      <rect x="22" y="34" width="56" height="40" rx="20" fill="#1b2a6b"/>
-      <ellipse id="eL" cx="39" cy="52" rx="6" ry="7" fill="#7df3c0"/><ellipse id="eR" cx="61" cy="52" rx="6" ry="7" fill="#7df3c0"/>
-      <path id="mouth" d="M40 63 Q50 70 60 63" stroke="#7df3c0" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <circle cx="30" cy="40" r="5" fill="#fff" opacity=".5"/><line x1="50" y1="14" x2="50" y2="4" stroke="#9aa6e8" stroke-width="4"/><circle cx="50" cy="4" r="5" fill="#ff5a5f"/>
-    </svg>
+    <span id="buddy"></span>
     <div class="q" id="q"></div>
   </div>
-  <div id="field"><canvas id="fx"></canvas><div class="ground" id="ground"></div><div id="count"></div></div>
+  <div id="field"><canvas id="fx"></canvas><div class="ground" id="ground"></div><span class="gun" id="gun"></span><div id="count"></div></div>
 </section>
 
 <section class="screen hide" id="learn">
@@ -190,6 +271,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 </section>
 
 <div id="sheet" class="sheet hide"><div class="box" id="sbox"></div></div>
+<div id="toast"></div>
 
 <script>
 {
@@ -198,30 +280,108 @@ const AR = '٠١٢٣٤٥٦٧٨٩';
 const COLORS = ['#ff7a59','#ffb703','#2ec4b6','#3a86ff','#ff5d8f','#8ac926','#00b4d8','#f77f00','#06d6a0','#4361ee','#e63946'];
 const PRAISE = ['أحسنت!','ممتاز!','رائع!','بطل!','صاروخي!','عبقري!','مذهل!'];
 const TIPS = {1:'أي عدد × ١ يبقى كما هو.',2:'الضرب في ٢ مضاعفة: ٧ × ٢ = ٧ + ٧.',3:'كل قفزة تزيد ٣.',4:'الضرب في ٤ = ضاعف مرتين: ٦ ← ١٢ ← ٢٤.',5:'نتائج جدول ٥ تنتهي بـ ٠ أو ٥.',6:'العدد الزوجي × ٦ ينتهي بنفس رقمه: ٦ × ٤ = ٢٤.',7:'تذكّر الأرقام المتتالية ٥ ٦ ٧ ٨، أي ٥٦ = ٧ × ٨.',8:'الضرب في ٨ = ضاعف ثلاث مرات.',9:'خدعة الأصابع: اثنِ الإصبع الرابع، فيبقى ٣ أصابع قبله و٦ بعده: ٩ × ٤ = ٣٦.',10:'أضف صفرًا: ٧ × ١٠ = ٧٠.'};
-// Difficulty: hearts, hits to win, meteors at once, fall time (start, fastest), how close the wrong answers are, points.
 const DIFF = [
   {name: 'سهل', hint: '٣ نيازك بطيئة · ٥ قلوب', hearts: 5, goal: 8, n: 3, dur: [8.5, 5], near: 0, mult: 1, missing: 0, bpm: 112, col: '#2ee08a'},
   {name: 'متوسط', hint: '٤ نيازك · ٣ قلوب', hearts: 3, goal: 10, n: 4, dur: [7, 3.6], near: 1, mult: 1.5, missing: 0, bpm: 128, col: '#ffd23f'},
   {name: 'صعب', hint: '٥ نيازك سريعة · قلبان · أسئلة «؟ × ٧»', hearts: 2, goal: 12, n: 5, dur: [5.4, 2.8], near: 2, mult: 2, missing: .35, bpm: 146, col: '#ff5a5f'}
 ];
+const HUES = ['#7df3c0', '#7cc8ff', '#ffd23f', '#ff8fb1', '#ff9f43', '#b9a7ff'];
+const ROCKETS = [
+  {id: 'r0', name: 'الكلاسيكي', price: 0, body: '#f2f4ff', nose: '#ff5a5f', win: '#3d6bff'},
+  {id: 'r1', name: 'السماوي', price: 60, body: '#bfe9ff', nose: '#1d7fe0', win: '#ffd23f'},
+  {id: 'r2', name: 'الأخضر', price: 80, body: '#d9ffe9', nose: '#14a85c', win: '#ff8a00'},
+  {id: 'r3', name: 'الوردي', price: 80, body: '#ffe0ec', nose: '#ff4f8b', win: '#3d6bff'},
+  {id: 'r4', name: 'الذهبي', price: 180, body: '#ffe27a', nose: '#e08a00', win: '#7a3cff'},
+  {id: 'r5', name: 'الليلي', price: 250, body: '#2b3170', nose: '#22e6ff', win: '#22e6ff'},
+  {id: 'r6', name: 'قوس قزح', price: 400, body: 'url(#rb)', nose: '#ff5a5f', win: '#fff'}
+];
+const ACCS = [
+  {id: 'a0', name: 'الهوائي', price: 0}, {id: 'a1', name: 'نجمة', price: 60}, {id: 'a5', name: 'فيونكة', price: 80},
+  {id: 'a2', name: 'نظارة', price: 100}, {id: 'a3', name: 'سماعات', price: 120}, {id: 'a4', name: 'أذنا قطة', price: 150}, {id: 'a6', name: 'تاج', price: 300}
+];
+const RANKS = [[0, 'متدرّب فضاء'], [5, 'مستكشف'], [12, 'رائد فضاء'], [20, 'قائد مركبة'], [28, 'بطل المجرّة'], [33, 'أسطورة الضرب']];
+const BADGES = [
+  {id: 'win', g: '١', name: 'أول مهمة', how: 'انجح في أي كوكب'},
+  {id: 'perfect', g: '٣★', name: 'بلا خطأ', how: '٣ نجوم في كوكب'},
+  {id: 'fire', g: '×٣', name: 'سلسلة نارية', how: 'كومبو ×٣'},
+  {id: 'hard', g: 'ص', name: 'شجاع', how: 'انجح في مستوى صعب'},
+  {id: 'five', g: '٥', name: 'مستكشف', how: 'نجوم في ٥ كواكب'},
+  {id: 'ten', g: '١٠', name: 'سيد الجداول', how: 'نجوم في الجداول العشرة'},
+  {id: 'final', g: '★', name: 'الكوكب الأخير', how: 'انجح في «كل الجداول»'},
+  {id: 'flash', g: '٢٠', name: 'البرق', how: '٢٠ في تحدي الدقيقة'},
+  {id: 'day3', g: '٣ي', name: 'مثابر', how: '٣ أيام متتالية'},
+  {id: 'day7', g: '٧ي', name: 'أسبوع كامل', how: '٧ أيام متتالية'},
+  {id: 'hits', g: '١٠٠', name: 'صائد النيازك', how: '١٠٠ نيزك'},
+  {id: 'rich', g: '٥٠٠', name: 'كنز', how: 'اجمع ٥٠٠ عملة'},
+  {id: 'shop', g: '+', name: 'أول شراء', how: 'اشترِ من المتجر'}
+];
 
-let P = {stars: {}, best: {}, medal: {}, minute: {}, ar: true, sound: 2, diff: 1, all: false};
-try { Object.assign(P, JSON.parse(localStorage.getItem('jadwel.space') || '{}')); } catch (e) {}
-if (typeof P.sound === 'boolean') P.sound = P.sound ? 2 : 0;
-if (typeof P.minute === 'number') P.minute = P.minute ? {1: P.minute} : {};
-P.medal = P.medal || {};
-const save = () => { try { localStorage.setItem('jadwel.space', JSON.stringify(P)); } catch (e) {} };
-const f = n => P.ar ? String(n).replace(/\d/g, d => AR[d]) : String(n);
-const totalStars = () => Object.values(P.stars).reduce((a, b) => a + b, 0);
-const unlocked = t => P.all || t === 1 || (P.stars[t - 1] || 0) > 0;
+/* ---------- Storage: settings, and one profile per child ---------- */
+const newKid = (name, hue) => ({id: Date.now().toString(36) + Math.floor(Math.random() * 1e4), name, hue: hue || 0, stars: {}, best: {}, medal: {}, minute: {}, diff: 1, all: false,
+  coins: 0, earned: 0, owned: ['r0', 'a0'], rocket: 'r0', acc: 'a0', daily: {last: '', streak: 0, best: 0}, stats: {t: {}, f: {}, hits: 0, games: 0, sec: 0}, badges: {}});
+let S = {settings: {ar: true, sound: 2}, cur: 0, kids: []};
+try {
+  const v2 = localStorage.getItem('jadwel.v3');
+  if (v2) S = Object.assign(S, JSON.parse(v2));
+  else {
+    const old = JSON.parse(localStorage.getItem('jadwel.space') || 'null');
+    if (old && Object.keys(old.stars || {}).length) {
+      const k = newKid('بطل الفضاء', 0);
+      ['stars', 'best', 'medal', 'all'].forEach(x => { if (old[x] != null) k[x] = old[x]; });
+      if (typeof old.diff === 'number') k.diff = old.diff;
+      k.minute = typeof old.minute === 'number' ? (old.minute ? {1: old.minute} : {}) : (old.minute || {});
+      S.kids.push(k);
+      if (typeof old.ar === 'boolean') S.settings.ar = old.ar;
+      if (old.sound != null) S.settings.sound = typeof old.sound === 'boolean' ? (old.sound ? 2 : 0) : old.sound;
+    }
+  }
+} catch (e) {}
+const save = () => { try { localStorage.setItem('jadwel.v3', JSON.stringify(S)); } catch (e) {} };
+const K = () => S.kids[S.cur] || S.kids[0];
+const f = n => S.settings.ar ? String(n).replace(/\d/g, d => AR[d]) : String(n);
+const totalStars = () => Object.values(K().stars).reduce((a, b) => a + b, 0);
+const unlocked = t => K().all || t === 1 || (K().stars[t - 1] || 0) > 0;
 const show = id => ['home', 'game', 'learn'].forEach(s => $(s).classList.toggle('hide', s !== id));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const dayKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const today = () => dayKey(new Date());
+const yesterday = () => { const d = new Date(); return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)); };
+const streakNow = k => (k.daily.last === today() || k.daily.last === yesterday()) ? k.daily.streak : 0;
+const days = n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${f(n)} أيام` : `${f(n)} يومًا`;
+const rank = () => { const s = totalStars(); let r = RANKS[0][1]; for (const [n, name] of RANKS) if (s >= n) r = name; return r; };
 const G = {on: false};
-const D = () => DIFF[G.on ? G.d : P.diff];
 
-/* ---------- Sound engine: effects and music, all synthesized ---------- */
+/* ---------- Pictures: the astronaut and the rocket ---------- */
+function buddySVG(hue, acc, game) {
+  const h = HUES[hue] || HUES[0], id = game ? ' id' : ' class';
+  const top = {
+    a0: `<line x1="50" y1="15" x2="50" y2="5" stroke="#9aa6e8" stroke-width="4"/><circle cx="50" cy="5" r="5" fill="#ff5a5f"/>`,
+    a1: `<line x1="50" y1="15" x2="50" y2="8" stroke="#9aa6e8" stroke-width="4"/><path d="M50 -4l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#ffd23f" stroke="#c99a00" stroke-width="1.5"/>`,
+    a2: '', a3: '', a4: `<path d="M20 34 L22 4 L44 18Z M80 34 L78 4 L56 18Z" fill="${h}" stroke="#9aa6e8" stroke-width="3" stroke-linejoin="round"/>`,
+    a5: `<path d="M64 18 L82 8 L80 28Z M64 18 L52 4 L48 22Z" fill="#ff5d8f"/><circle cx="64" cy="18" r="5" fill="#ff2e6e"/>`,
+    a6: `<path d="M27 22 L30 2 L41 14 L50 -2 L59 14 L70 2 L73 22Z" fill="#ffd23f" stroke="#c99a00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="12" r="3" fill="#ff5a5f"/>`
+  }[acc] || '';
+  const front = {
+    a2: `<rect x="27" y="44" width="20" height="14" rx="5" fill="#111"/><rect x="53" y="44" width="20" height="14" rx="5" fill="#111"/><path d="M47 49h6" stroke="#111" stroke-width="3"/><path d="M30 47l6 0" stroke="#fff" stroke-width="2" opacity=".6"/>`,
+    a3: `<path d="M13 54 A37 37 0 0 1 87 54" fill="none" stroke="#3d6bff" stroke-width="7"/><rect x="5" y="44" width="14" height="24" rx="6" fill="#3d6bff"/><rect x="81" y="44" width="14" height="24" rx="6" fill="#3d6bff"/>`
+  }[acc] || '';
+  return `<svg viewBox="0 -6 100 106" aria-hidden="true">${top}<circle cx="50" cy="54" r="40" fill="#e9ecff" stroke="${h}" stroke-width="5"/>
+    <rect x="22" y="34" width="56" height="40" rx="20" fill="#1b2a6b"/>
+    <ellipse${id}="eL" cx="39" cy="52" rx="6" ry="7" fill="${h}"/><ellipse${id}="eR" cx="61" cy="52" rx="6" ry="7" fill="${h}"/>
+    <path${id}="mouth" d="M40 63 Q50 70 60 63" stroke="${h}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="40" r="5" fill="#fff" opacity=".5"/>${front}</svg>`;
+}
+function rocketSVG(id, cls) {
+  const r = ROCKETS.find(x => x.id === id) || ROCKETS[0];
+  const defs = r.id === 'r6' ? '<defs><linearGradient id="rb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".3" stop-color="#ffd23f"/><stop offset=".6" stop-color="#2ee08a"/><stop offset="1" stop-color="#3d6bff"/></linearGradient></defs>' : '';
+  return `<svg class="${cls || ''}" viewBox="0 0 60 100">${defs}<path d="M30 4C44 18 48 40 46 66H14C12 40 16 18 30 4Z" fill="${r.body}"/><path d="M30 4C38 12 42 22 44 34H16C18 22 22 12 30 4Z" fill="${r.nose}"/><circle cx="30" cy="46" r="8" fill="${r.win}" stroke="#1b2a6b" stroke-width="3"/><path d="M14 56L2 76 14 72ZM46 56L58 76 46 72Z" fill="${r.nose}"/><path d="M20 66Q30 100 40 66Z" fill="#ffd23f"/><path d="M24 66Q30 86 36 66Z" fill="#ff8a00"/></svg>`;
+}
+const FLAME = '<svg viewBox="0 0 46 52"><path d="M23 2C30 14 42 20 42 34a19 19 0 0 1-38 0c0-8 5-13 9-17 0 6 3 9 6 10-2-9 0-18 4-25z" fill="#ffd23f"/><path d="M23 22c4 6 9 9 9 16a9 9 0 0 1-18 0c0-5 4-8 6-10 0 3 1 4 3 5-1-4-1-8 0-11z" fill="#fff6c8"/></svg>';
+
+/* ---------- Sound engine ---------- */
 let ac = null, out = null, musBus = null, noiseBuf = null;
 function audio() {
-  if (!P.sound) return null;
+  if (!S.settings.sound) return null;
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -268,13 +428,16 @@ const sfx = {
   boom: () => fx(() => { noise(0, .8, .7, 1400, 50); osc('sine', 140, 35, 0, .6, .5); }),
   heart: last => fx(() => {
     osc('sine', 90, 45, 0, .25, .5); osc('sine', 90, 45, .22, .25, .4);
-    if (last) [0, .18, .36].forEach(at => osc('square', at % .36 ? 660 : 880, at % .36 ? 660 : 880, at + .4, .15, .07));
+    if (last) [0, .18, .36].forEach((at, i) => osc('square', i % 2 ? 660 : 880, i % 2 ? 660 : 880, at + .4, .15, .07));
   }),
   tick: () => fx(() => osc('square', 880, 880, 0, .08, .08)),
   go: () => fx(() => {
     [60, 64, 67, 72].forEach(n => osc('sawtooth', note(n), note(n), 0, .6, .06));
     noise(0, .7, .4, 300, 6000, 'bandpass'); osc('sine', 120, 40, 0, .35, .5);
   }),
+  coin: () => fx(() => { osc('square', note(88), note(88), 0, .07, .06); osc('square', note(95), note(95), .07, .18, .06); }),
+  cash: () => fx(() => { [0, .08, .16, .24].forEach((at, i) => osc('square', note(84 + i * 3), note(84 + i * 3), at, .12, .06)); noise(.3, .3, .3, 9000, 3000, 'highpass'); }),
+  badge: () => fx(() => { [72, 76, 79, 84, 88].forEach((n, i) => osc('triangle', note(n), note(n), i * .08, .3, .14)); osc('sine', 1800, 3600, .4, .5, .05); }),
   win: () => fx(() => {
     const seq = [[67, 0, .12], [67, .14, .12], [67, .28, .12], [72, .42, .5], [70, .95, .14], [72, 1.1, .14], [76, 1.25, .9]];
     seq.forEach(([n, at, len]) => { osc('square', note(n), note(n), at, len, .1); osc('sawtooth', note(n - 12), note(n - 12), at, len, .05); });
@@ -289,8 +452,6 @@ const sfx = {
     lfo.connect(lg).connect(o.frequency); lfo.start(ac.currentTime + 1.05); lfo.stop(ac.currentTime + 2.2);
   })
 };
-
-/* Music: a 16-step loop (kick, hats, bass, arpeggio) that speeds up with the streak and tenses on the last heart. */
 const PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
 const M = {on: false, step: 0, next: 0, timer: 0};
 function bpm() {
@@ -300,7 +461,7 @@ function bpm() {
   return b;
 }
 function musicStart() {
-  if (P.sound < 2 || !audio() || M.on) return;
+  if (S.settings.sound < 2 || !audio() || M.on) return;
   M.on = true; M.step = 0; M.next = ac.currentTime + .05;
   M.timer = setInterval(schedule, 25);
 }
@@ -308,14 +469,14 @@ function musicStop() { M.on = false; clearInterval(M.timer); }
 function schedule() {
   if (!M.on || !ac) return;
   while (M.next < ac.currentTime + .12) {
-    const s = M.step % 16, bar = Math.floor(M.step / 16) % 4, ch = PROG[bar], at = M.next - ac.currentTime, len = 60 / bpm() / 4;
-    const tense = G.t !== 0 && G.lives === 1;
+    const s = M.step % 16, ch = PROG[Math.floor(M.step / 16) % 4], at = M.next - ac.currentTime, len = 60 / bpm() / 4;
+    const up = G.t !== 0 && G.lives === 1 ? 12 : 0, hi = (G.streak || 0) >= 6 ? 12 : 0;
     if (s % 4 === 0) osc('sine', 160, 38, at, .22, .9, musBus);
     if (s % 4 === 2) noise(at, .05, .35, 9000, 6000, 'highpass', musBus);
     if (s === 4 || s === 12) noise(at, .14, .45, 4000, 1200, 'bandpass', musBus);
-    if (s % 2 === 0) osc('sawtooth', note(ch[0] - 24 + (tense ? 12 : 0)), note(ch[0] - 24 + (tense ? 12 : 0)), at, len * 1.8, .22, musBus);
-    const arp = [0, 1, 2, 1][s % 4] + (s >= 8 ? 0 : 0);
-    osc('square', note(ch[arp] + 12 + ((G.streak || 0) >= 6 ? 12 : 0)), note(ch[arp] + 12 + ((G.streak || 0) >= 6 ? 12 : 0)), at, len * .9, .07, musBus);
+    if (s % 2 === 0) osc('sawtooth', note(ch[0] - 24 + up), note(ch[0] - 24 + up), at, len * 1.8, .22, musBus);
+    const nn = note(ch[[0, 1, 2, 1][s % 4]] + 12 + hi);
+    osc('square', nn, nn, at, len * .9, .07, musBus);
     M.next += len; M.step++;
   }
 }
@@ -339,46 +500,78 @@ function drawStars(t) {
   sx.globalAlpha = 1;
 }
 
-/* ---------- Map ---------- */
-const ROCKET = '<svg class="rocket" id="rk" viewBox="0 0 60 100"><path d="M30 4C44 18 48 40 46 66H14C12 40 16 18 30 4Z" fill="#f2f4ff"/><path d="M30 4C38 12 42 22 44 34H16C18 22 22 12 30 4Z" fill="#ff5a5f"/><circle cx="30" cy="46" r="8" fill="#3d6bff" stroke="#1b2a6b" stroke-width="3"/><path d="M14 56L2 76 14 72ZM46 56L58 76 46 72Z" fill="#ff5a5f"/><path d="M20 66Q30 100 40 66Z" fill="#ffd23f"/><path d="M24 66Q30 86 36 66Z" fill="#ff8a00"/></svg>';
-const SND = ['✕', '♪', '♫'];
+/* ---------- Toasts and badges ---------- */
+const toasts = [];
+function toast(txt) { toasts.push(txt); if (toasts.length === 1) nextToast(); }
+function nextToast() {
+  if (!toasts.length) return;
+  const t = $('toast'); t.textContent = toasts[0]; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+  setTimeout(() => { toasts.shift(); nextToast(); }, 1900);
+}
+function earnCoins(n) { const k = K(); k.coins += n; k.earned += n; }
+function checkBadges() {
+  const k = K(), st = Object.keys(k.stars).filter(t => k.stars[t] > 0), mins = Object.values(k.minute);
+  const has = {
+    win: st.length > 0, perfect: Object.values(k.stars).some(s => s >= 3), fire: !!k.badges.fire || (G.maxStreak || 0) >= 6,
+    hard: Object.values(k.medal).some(m => m >= 3), five: st.filter(t => t <= 10).length >= 5,
+    ten: [1,2,3,4,5,6,7,8,9,10].every(t => k.stars[t] > 0), final: k.stars[11] > 0, flash: mins.some(m => m >= 20),
+    day3: k.daily.best >= 3, day7: k.daily.best >= 7, hits: k.stats.hits >= 100, rich: k.earned >= 500, shop: k.owned.length > 2
+  };
+  const fresh = BADGES.filter(b => has[b.id] && !k.badges[b.id]);
+  fresh.forEach(b => { k.badges[b.id] = today(); earnCoins(25); });
+  if (fresh.length) { save(); setTimeout(() => { sfx.badge(); fresh.forEach(b => toast(`وسام جديد: ${b.name}  +${f(25)}`)); }, 900); }
+  return fresh;
+}
+
+/* ---------- Home ---------- */
+function renderTop() {
+  if (!S.kids.length) return;
+  const k = K();
+  $('av').innerHTML = buddySVG(k.hue, k.acc);
+  $('kname').textContent = k.name; $('rank').textContent = rank();
+  $('coins').textContent = f(k.coins); $('total').textContent = f(totalStars());
+  const done = k.daily.last === today(), s = streakNow(k), d = $('daily');
+  d.className = 'daily' + (done ? ' done' : '');
+  d.innerHTML = `<span class="fl">${FLAME}<span>${f(s)}</span></span><span class="tx"><b>${done ? 'أنجزت مهمة اليوم!' : 'مهمة اليوم'}</b><small>${done ? `${s === 1 ? 'اليوم الأول' : days(s) + ' متتالية'}. عُد غدًا لتكبر الشعلة.` : `١٢ نيزكًا من جداولك الأصعب: ${weakTables().map(f).join(' و')}`}</small></span><span class="go">${done ? '✓' : `+${f(50)}`}</span>`;
+  $('badgesBtn').querySelector('.dot')?.remove();
+  if (Object.values(k.badges).includes(today()) && k.seenBadges !== today()) $('badgesBtn').insertAdjacentHTML('beforeend', '<i class="dot"></i>');
+}
 function renderMap() {
-  const path = $('path'), W = Math.min(520, $('map').clientWidth), N = 11, gap = 150;
+  if (!S.kids.length) return;
+  renderTop();
+  const k = K(), path = $('path'), W = Math.min(520, $('map').clientWidth), N = 11, gap = 150;
   path.style.height = (N * gap + 60) + 'px';
   const pts = Array.from({length: N}, (_, i) => ({x: W / 2 + Math.sin(i * 1.15) * W * .28, y: (N - i - .5) * gap + 30}));
   let d = `M${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < N; i++) { const a = pts[i - 1], b = pts[i]; d += ` C${a.x} ${a.y - gap / 2} ${b.x} ${b.y + gap / 2} ${b.x} ${b.y}`; }
   let next = 0;
-  for (let t = 1; t <= N && !next; t++) if (unlocked(t) && !(P.stars[t] > 0)) next = t;
+  for (let t = 1; t <= N && !next; t++) if (unlocked(t) && !(k.stars[t] > 0)) next = t;
   const h = pts.map((p, i) => {
-    const t = i + 1, last = t === 11, lock = !unlocked(t), s = P.stars[t] || 0, md = P.medal[t];
+    const t = i + 1, last = t === 11, lock = !unlocked(t), s = k.stars[t] || 0, md = k.medal[t];
     return `<button class="planet ${lock ? 'lock' : ''} ${t === next ? 'next' : ''}" data-t="${t}" style="left:${p.x}px;top:${p.y}px" aria-label="${last ? 'كل الجداول' : 'جدول ' + t}">
       <span class="ball" style="background:radial-gradient(circle at 35% 30%,${COLORS[i]}cc,${COLORS[i]} 60%)">${last ? '★' : f(t)}${md ? `<em class="md" style="background:${DIFF[md - 1].col}">${DIFF[md - 1].name}</em>` : ''}</span>
       <span class="st">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></span></button>`;
   }).join('');
   const at = pts[(next || N) - 1];
-  path.innerHTML = `<svg class="trail"><path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round" fill="none"/></svg>${h}${ROCKET}`;
-  const rk = $('rk'); rk.style.left = (at.x + (at.x > W / 2 ? -66 : 66)) + 'px'; rk.style.top = (at.y - 10) + 'px';
-  $('total').textContent = f(totalStars());
-  $('dig').textContent = P.ar ? '١٢٣' : '123';
-  $('snd').textContent = SND[P.sound]; $('snd').style.opacity = P.sound ? 1 : .5;
+  path.innerHTML = `<svg class="trail"><path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round" fill="none"/></svg>${h}${rocketSVG(k.rocket, 'rocket')}`;
+  const rk = path.querySelector('.rocket'); rk.style.left = (at.x + (at.x > W / 2 ? -66 : 66)) + 'px'; rk.style.top = (at.y - 10) + 'px';
   requestAnimationFrame(() => { const m = $('map'); m.scrollTop = at.y - m.clientHeight / 2; });
 }
 
-function sheet(html) { $('sbox').innerHTML = html; $('sheet').classList.remove('hide'); }
+function sheet(html) { $('sbox').innerHTML = html; $('sheet').classList.remove('hide'); $('sbox').scrollTop = 0; }
 const closeSheet = () => $('sheet').classList.add('hide');
-$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && !G.on) closeSheet(); });
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && !G.on && S.kids.length) closeSheet(); });
 
-const diffPick = ctx => `<div class="diff">${DIFF.map((x, i) => `<button data-a="diff" data-d="${i}" data-c="${ctx}" class="${P.diff === i ? 'on' : ''}" style="--c:${x.col}">${x.name}</button>`).join('')}</div><div class="dhint">${DIFF[P.diff].hint}</div>`;
+const diffPick = ctx => `<div class="diff">${DIFF.map((x, i) => `<button data-a="diff" data-d="${i}" data-c="${ctx}" class="${K().diff === i ? 'on' : ''}" style="--c:${x.col}">${x.name}</button>`).join('')}</div><div class="dhint">${DIFF[K().diff].hint}</div>`;
 
 function planetSheet(t) {
-  const last = t === 11;
+  const last = t === 11, k = K();
   if (!unlocked(t)) {
     sheet(`<h2>الكوكب مقفل</h2><p>اجمع نجمة واحدة على الأقل في كوكب ${f(t - 1)} لتفتحه.</p>
       <div class="row">${last ? '' : `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم جدول ${f(t)} الآن</button>`}<button class="big ghost" data-a="close">حسنًا</button></div>`);
     return;
   }
-  const dd = DIFF[P.diff], best = P.best[t + '-' + P.diff] || 0;
+  const dd = DIFF[k.diff], best = k.best[t + '-' + k.diff] || 0;
   sheet(`<h2>${last ? 'الكوكب الأخير: كل الجداول' : 'كوكب جدول ' + f(t)}</h2>
     ${diffPick(t)}
     <p>أصِب ${f(dd.goal)} نيازك صحيحة قبل أن تصل الأرض.${best ? '<br>أفضل نتيجة في «' + dd.name + '»: ' + f(best) : ''}</p>
@@ -386,17 +579,56 @@ function planetSheet(t) {
     ${last ? '' : `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم أولًا</button>`}</div>`);
 }
 function minuteSheet() {
-  const rec = P.minute[P.diff] || 0;
-  sheet(`<h2>تحدي الدقيقة</h2>${diffPick('m')}<p>٦٠ ثانية ونيازك من كل الجداول. كم نيزكًا تصيب؟${rec ? '<br>رقمك القياسي في «' + DIFF[P.diff].name + '»: ' + f(rec) : ''}</p><div class="row"><button class="big gold" data-a="minute">ابدأ التحدي</button></div>`);
+  const rec = K().minute[K().diff] || 0;
+  sheet(`<h2>تحدي الدقيقة</h2>${diffPick('m')}<p>٦٠ ثانية ونيازك من كل الجداول. كم نيزكًا تصيب؟${rec ? '<br>رقمك القياسي في «' + DIFF[K().diff].name + '»: ' + f(rec) : ''}</p><div class="row"><button class="big gold" data-a="minute">ابدأ التحدي</button></div>`);
 }
+function dailySheet() {
+  const k = K(), done = k.daily.last === today();
+  sheet(`<h2>مهمة اليوم</h2>${diffPick('d')}
+    <p>${f(12)} نيزكًا من الجداول التي تحتاج تدريبًا: <b style="color:var(--ink)">${weakTables().map(f).join(' و')}</b>.<br>${done ? 'أنجزتها اليوم، ويمكنك اللعب مرة أخرى للتدريب.' : `أنجزها لتربح <span class="coin"></span> ${f(50)} وتكبر شعلة الأيام المتتالية.`}</p>
+    <div class="row"><button class="big gold" data-a="daily">انطلق!</button></div>`);
+}
+$('daily').addEventListener('click', () => { sfx.click(); dailySheet(); });
+
+/* Tables the child misses most (first tries), else a few by the date. */
+function weakTables() {
+  const st = K().stats.t, list = [];
+  for (let t = 2; t <= 10; t++) { const [ok, n] = st[t] || [0, 0]; if (n >= 3) list.push([t, ok / n]); }
+  list.sort((a, b) => a[1] - b[1]);
+  const pick = list.filter(x => x[1] < .95).slice(0, 3).map(x => x[0]);
+  const d = new Date(), seed = d.getDate() + d.getMonth() * 31;
+  const pool = [3, 4, 6, 7, 8, 9];
+  for (let i = 0; pick.length < 3 && i < 12; i++) { const t = pool[(seed + i * 5) % pool.length]; if (!pick.includes(t)) pick.push(t); }
+  return pick.sort((a, b) => a - b);
+}
+
 $('sbox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const a = b.dataset.a, t = +b.dataset.t;
+  const a = b.dataset.a, t = +b.dataset.t, k = K();
+  if (!a) return;
   if (a === 'diff') {
-    P.diff = +b.dataset.d; save();
-    fx(() => [0, 4, 7].slice(0, P.diff + 1).forEach((s, i) => osc('triangle', note(72 + s + P.diff * 5), note(72 + s + P.diff * 5), i * .06, .12, .14)));
-    b.dataset.c === 'm' ? minuteSheet() : planetSheet(+b.dataset.c);
+    k.diff = +b.dataset.d; save();
+    fx(() => [0, 4, 7].slice(0, k.diff + 1).forEach((s, i) => osc('triangle', note(72 + s + k.diff * 5), note(72 + s + k.diff * 5), i * .06, .12, .14)));
+    const c = b.dataset.c; c === 'm' ? minuteSheet() : c === 'd' ? dailySheet() : planetSheet(+c);
     return;
+  }
+  if (a === 'tab') { shopSheet(b.dataset.v); sfx.click(); return; }
+  if (a === 'item') { buy(b.dataset.v); return; }
+  if (a === 'hue') { NEW.hue = +b.dataset.v; sfx.click(); profileForm(); return; }
+  if (a === 'pick') { S.cur = +b.dataset.v; save(); sfx.ok(0); closeSheet(); home(); return; }
+  if (a === 'newkid') { NEW.hue = S.kids.length % HUES.length; NEW.name = ''; NEW.edit = -1; profileForm(); return; }
+  if (a === 'savekid') { saveKid(); return; }
+  if (a === 'snd') { S.settings.sound = +b.dataset.v; save(); settingsSheet(); if (S.settings.sound) sfx.ok(0); return; }
+  if (a === 'dig') { S.settings.ar = b.dataset.v === '1'; save(); settingsSheet(); renderMap(); sfx.click(); return; }
+  if (a === 'gate') { gateSheet(); return; }
+  if (a === 'gateok') { gateCheck(); return; }
+  if (a === 'kids') { kidsSheet(); return; }
+  if (a === 'rename') { NEW.name = k.name; NEW.hue = k.hue; NEW.edit = S.cur; profileForm(); return; }
+  if (a === 'unlockall') { k.all = !k.all; save(); reportSheet(); renderMap(); return; }
+  if (a === 'reset') { b.dataset.sure ? (Object.assign(k, newKid(k.name, k.hue), {id: k.id}), save(), reportSheet(), renderMap()) : (b.dataset.sure = 1, b.textContent = 'اضغط مرة أخرى للتأكيد'); return; }
+  if (a === 'delete') {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'اضغط مرة أخرى لحذف ' + k.name; return; }
+    S.kids.splice(S.cur, 1); S.cur = 0; save(); if (S.kids.length) { closeSheet(); home(); } else kidsSheet(); return;
   }
   sfx.click(); closeSheet();
   if (a === 'play') start(t);
@@ -404,26 +636,122 @@ $('sbox').addEventListener('click', e => {
   else if (a === 'map') home();
   else if (a === 'next') { home(); planetSheet(t); }
   else if (a === 'minute') start(0);
-  else if (a === 'unlock') { P.all = true; save(); renderMap(); }
+  else if (a === 'daily') start(12);
+  else if (a === 'harder' || a === 'easier') { k.diff = Math.max(0, Math.min(2, G.d + (a === 'harder' ? 1 : -1))); save(); start(t); }
+  else if (a === 'learnweak') openLearn(weakTables()[0]);
 });
 $('path').addEventListener('click', e => { const b = e.target.closest('.planet'); if (b) { sfx.click(); planetSheet(+b.dataset.t); } });
 $('minute').addEventListener('click', () => { sfx.click(); minuteSheet(); });
-$('learnBtn').addEventListener('click', () => { sfx.click(); sheet(`<h2>أي جدول تتعلّم؟</h2><p>اختر رقمًا</p><div class="jumps">${Array.from({length: 10}, (_, i) => `<button data-a="learn" data-t="${i + 1}" class="on">${f(i + 1)}</button>`).join('')}</div>
-  ${P.all ? '' : '<p style="margin-top:16px;font-size:14px">للأهل والمعلمين: <button data-a="unlock" style="text-decoration:underline;color:var(--gold)">افتح كل الكواكب</button></p>'}`); });
-$('dig').addEventListener('click', () => { P.ar = !P.ar; save(); renderMap(); sfx.click(); });
-$('snd').addEventListener('click', () => {
-  P.sound = (P.sound + 2) % 3; save(); renderMap();
-  toast(['بلا صوت', 'المؤثرات فقط', 'الموسيقى والمؤثرات'][P.sound]);
-  if (P.sound) sfx.ok(0);
-});
-function toast(txt) {
-  let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
-  t.textContent = txt; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+$('learnBtn').addEventListener('click', () => { sfx.click(); sheet(`<h2>أي جدول تتعلّم؟</h2><p>اختر رقمًا</p><div class="jumps">${Array.from({length: 10}, (_, i) => `<button data-a="learn" data-t="${i + 1}" class="on">${f(i + 1)}</button>`).join('')}</div>`); });
+$('gear').addEventListener('click', () => { sfx.click(); settingsSheet(); });
+$('me').addEventListener('click', () => { sfx.click(); kidsSheet(); });
+
+/* ---------- Profiles ---------- */
+const NEW = {name: '', hue: 0, edit: -1};
+function kidsSheet() {
+  sheet(`<h2>${S.kids.length ? 'من سيلعب؟' : 'أهلًا بك في رحلة الضرب!'}</h2>
+    <p>${S.kids.length ? 'لكل طفل نجومه وعملاته ورائد فضائه.' : 'أنشئ رائد فضائك لتبدأ الرحلة.'}</p>
+    <div class="kids">${S.kids.map((k, i) => `<button class="kid" data-a="pick" data-v="${i}">${buddySVG(k.hue, k.acc)}<b>${esc(k.name)}</b><small>★ ${f(Object.values(k.stars).reduce((a, b) => a + b, 0))}  ·  ${f(k.coins)} عملة</small></button>`).join('')}
+    ${S.kids.length < 6 ? '<button class="kid add" data-a="newkid"><span>+</span>طفل جديد</button>' : ''}</div>`);
 }
+function profileForm() {
+  const typed = $('nm') ? $('nm').value : NEW.name;
+  NEW.name = typed;
+  sheet(`<h2>${NEW.edit >= 0 ? 'تعديل الملف' : 'رائد فضاء جديد'}</h2>
+    <div style="width:110px;margin:10px auto 0">${buddySVG(NEW.hue, NEW.edit >= 0 ? S.kids[NEW.edit].acc : 'a0')}</div>
+    <input class="nm" id="nm" maxlength="14" placeholder="اكتب الاسم" value="${esc(NEW.name)}" autocomplete="off">
+    <div class="lbl">اختر لون رائد الفضاء</div>
+    <div class="hues">${HUES.map((h, i) => `<button data-a="hue" data-v="${i}" class="${NEW.hue === i ? 'on' : ''}" aria-label="لون ${i + 1}">${buddySVG(i, 'a0')}</button>`).join('')}</div>
+    <div class="row"><button class="big gold" data-a="savekid">${NEW.edit >= 0 ? 'حفظ' : 'هيا نبدأ!'}</button></div>`);
+}
+function saveKid() {
+  const name = ($('nm').value || '').trim().slice(0, 14);
+  if (!name) { $('nm').focus(); $('nm').style.borderColor = 'var(--coral)'; sfx.bad(); return; }
+  if (NEW.edit >= 0) { Object.assign(S.kids[NEW.edit], {name, hue: NEW.hue}); }
+  else { S.kids.push(newKid(name, NEW.hue)); S.cur = S.kids.length - 1; }
+  save(); sfx.win(); closeSheet(); home();
+}
+
+/* ---------- Settings and the parents' corner ---------- */
+function settingsSheet() {
+  const s = S.settings;
+  sheet(`<h2>الإعدادات</h2>
+    <div class="lbl">الصوت</div>
+    <div class="seg">${['بلا صوت', 'المؤثرات', 'موسيقى ومؤثرات'].map((x, i) => `<button data-a="snd" data-v="${i}" class="${s.sound === i ? 'on' : ''}">${x}</button>`).join('')}</div>
+    <div class="lbl">شكل الأرقام</div>
+    <div class="seg"><button data-a="dig" data-v="1" class="${s.ar ? 'on' : ''}">١٢٣</button><button data-a="dig" data-v="0" class="${s.ar ? '' : 'on'}">123</button></div>
+    <div class="row"><button class="big ghost" data-a="kids">تبديل الطفل</button><button class="big blue" data-a="gate">ركن الأهل</button></div>`);
+}
+let GATE = [0, 0];
+function gateSheet(wrong) {
+  GATE = [11 + Math.floor(Math.random() * 9), 3 + Math.floor(Math.random() * 7)];
+  sheet(`<h2>ركن الأهل</h2><p>للكبار فقط: كم يساوي ${f(GATE[0])} × ${f(GATE[1])}؟</p>
+    <input class="nm" id="gate" inputmode="numeric" autocomplete="off" placeholder="الجواب">
+    ${wrong ? '<p style="color:var(--coral)">ليس صحيحًا، جرّب هذا السؤال.</p>' : ''}
+    <div class="row"><button class="big blue" data-a="gateok">دخول</button></div>`);
+}
+function gateCheck() {
+  const v = +($('gate').value || '').replace(/[٠-٩]/g, d => AR.indexOf(d)).trim();
+  if (v === GATE[0] * GATE[1]) reportSheet(); else { sfx.bad(); gateSheet(true); }
+}
+function reportSheet() {
+  const k = K(), st = k.stats;
+  let ok = 0, n = 0;
+  for (const t in st.t) { ok += st.t[t][0]; n += st.t[t][1]; }
+  const acc = n ? Math.round(ok / n * 100) : 0, mins = Math.ceil(st.sec / 60);
+  const bars = [1,2,3,4,5,6,7,8,9,10].map(t => {
+    const [o, c] = st.t[t] || [0, 0], p = c ? Math.round(o / c * 100) : 0;
+    const col = !c ? 'transparent' : p >= 85 ? 'var(--green)' : p >= 60 ? 'var(--gold)' : 'var(--coral)';
+    return `<div class="bar2"><span>جدول ${f(t)}</span><span class="tr"><i style="width:${c ? Math.max(4, p) : 0}%;background:${col}"></i></span><span>${c ? f(p) + '٪' : '—'}</span></div>`;
+  }).join('');
+  const facts = Object.entries(st.f).filter(([, v]) => v[1] > 0).sort((a, b) => b[1][1] - a[1][1]).slice(0, 8);
+  const weak = weakTables();
+  sheet(`<div class="rep"><h2 style="text-align:center">تقرير ${esc(k.name)}</h2>
+    <div class="kpis"><div><b>${f(acc)}٪</b><small>دقة الإجابات</small></div><div><b>${f(st.hits)}</b><small>إجابة صحيحة</small></div><div><b>${f(mins)}</b><small>دقيقة لعب</small></div></div>
+    <div class="kpis"><div><b>${f(st.games)}</b><small>جولة</small></div><div><b>${f(streakNow(k))}</b><small>أيام متتالية</small></div><div><b>${f(totalStars())}</b><small>نجمة</small></div></div>
+    <h3>الدقة في كل جدول</h3><div class="bars">${bars}</div>
+    <h3>أكثر ما يخطئ فيه</h3>
+    <div class="facts">${facts.length ? facts.map(([key, v]) => { const [x, y] = key.split('x'); return `<span>${f(x)} × ${f(y)} = ${f(x * y)} <small>(${f(v[1])} ${v[1] === 1 ? 'خطأ' : 'أخطاء'})</small></span>`; }).join('') : '<span style="background:rgba(46,224,138,.12);border-color:rgba(46,224,138,.35)">لا أخطاء مسجّلة بعد</span>'}</div>
+    <div class="advice">${n < 10 ? 'العب بضع جولات ليظهر التقرير بدقة.' : `ننصح بالتدرّب على جدول ${weak.map(f).join(' و')}. مهمة اليوم مبنية عليها تلقائيًا.`}</div>
+    <h3>إدارة الملف</h3>
+    <div class="mini"><button data-a="rename">تعديل الاسم واللون</button><button data-a="kids">تبديل الطفل</button>
+    <button data-a="unlockall">${k.all ? 'إقفال الكواكب بالتتابع' : 'افتح كل الكواكب'}</button><button data-a="reset" class="red">تصفير التقدّم</button><button data-a="delete" class="red">حذف الملف</button></div>
+    <p style="font-size:13px;margin-top:14px">البيانات محفوظة على هذا الجهاز فقط.</p></div>`);
+}
+
+/* ---------- Shop ---------- */
+let shopTab = 'r';
+function shopSheet(tab) {
+  shopTab = tab || shopTab;
+  const k = K(), list = shopTab === 'r' ? ROCKETS : ACCS;
+  const items = list.map(x => {
+    const own = k.owned.includes(x.id), eq = k.rocket === x.id || k.acc === x.id, poor = !own && k.coins < x.price;
+    const pic = shopTab === 'r' ? rocketSVG(x.id, 'rk') : buddySVG(k.hue, x.id);
+    return `<button class="item ${own ? 'own' : ''} ${eq ? 'eq' : ''} ${poor ? 'poor' : ''}" data-a="item" data-v="${x.id}">${pic}<b>${x.name}</b><span class="pr">${eq ? 'مُختار' : own ? 'اختر' : `<span class="coin"></span>${f(x.price)}`}</span></button>`;
+  }).join('');
+  sheet(`<h2>المتجر</h2><div class="wallet"><span class="coin"></span>${f(k.coins)}</div>
+    <div class="seg"><button data-a="tab" data-v="r" class="${shopTab === 'r' ? 'on' : ''}">الصواريخ</button><button data-a="tab" data-v="a" class="${shopTab === 'a' ? 'on' : ''}">رائد الفضاء</button></div>
+    <div class="items">${items}</div><p style="font-size:14px;margin-top:12px">تربح عملة مع كل نيزك صحيح، ومكافأة عند الفوز والأوسمة ومهمة اليوم.</p>`);
+}
+function buy(id) {
+  const k = K(), x = ROCKETS.find(r => r.id === id) || ACCS.find(a => a.id === id), isR = id[0] === 'r';
+  if (!k.owned.includes(id)) {
+    if (k.coins < x.price) { sfx.bad(); toast(`تحتاج ${f(x.price - k.coins)} عملة أخرى`); return; }
+    k.coins -= x.price; k.owned.push(id); sfx.cash(); toast(`اشتريت: ${x.name}!`);
+  } else sfx.click();
+  if (isR) k.rocket = id; else k.acc = id;
+  save(); checkBadges(); shopSheet(); renderTop(); renderMap();
+}
+$('shop').addEventListener('click', () => { sfx.click(); shopSheet('r'); });
+$('badgesBtn').addEventListener('click', () => {
+  sfx.click(); const k = K(); k.seenBadges = today(); save(); renderTop(); const got = BADGES.filter(b => k.badges[b.id]).length;
+  sheet(`<h2>الأوسمة</h2><p>${f(got)} من ${f(BADGES.length)}. كل وسام جديد يعطيك <span class="coin"></span> ${f(25)}.</p>
+    <div class="badges">${BADGES.map(b => `<div class="badge ${k.badges[b.id] ? '' : 'off'}"><span class="m">${b.g}</span><b>${b.name}</b><small>${b.how}</small></div>`).join('')}</div>`);
+});
 
 /* ---------- Game ---------- */
 const field = $('field'), fxc = $('fx'), fc = fxc.getContext('2d');
-let parts = [], last = 0;
+let parts = [], last = 0, beam = null;
 
 function ask() {
   const t = G.t, dd = DIFF[G.d];
@@ -431,6 +759,9 @@ function ask() {
   if (t >= 1 && t <= 10) {
     if (!G.bag.length) G.bag = [1,2,3,4,5,6,7,8,9,10].sort(() => Math.random() - .5);
     a = t; b = G.retry.length && Math.random() < .5 ? G.retry.shift() : G.bag.pop();
+  } else if (t === 12) {
+    a = G.pool[Math.floor(Math.random() * G.pool.length)];
+    if (G.retry.length && Math.random() < .5) { [a, b] = G.retry.shift(); } else b = 2 + Math.floor(Math.random() * 9);
   } else {
     a = (G.d === 0 ? 2 : 3) + Math.floor(Math.random() * (G.d === 0 ? 4 : 8)); b = 1 + Math.floor(Math.random() * 10);
   }
@@ -442,7 +773,6 @@ function ask() {
   $('q').innerHTML = G.show;
   spawn(G.miss ? factorOptions(b, dd.n) : options(a, b, dd));
 }
-
 function options(a, b, dd) {
   const ans = a * b, set = new Set([ans]), n = dd.n;
   const rev = +String(ans).split('').reverse().join('');
@@ -459,17 +789,15 @@ function options(a, b, dd) {
 }
 function factorOptions(b, n) {
   const set = new Set([b]);
-  const near = [b - 1, b + 1, b - 2, b + 2, b + 3, b - 3];
-  for (const c of near.sort(() => Math.random() - .5)) if (set.size < n && c >= 1 && c <= 12) set.add(c);
+  for (const c of [b - 1, b + 1, b - 2, b + 2, b + 3, b - 3].sort(() => Math.random() - .5)) if (set.size < n && c >= 1 && c <= 12) set.add(c);
   return [...set].sort(() => Math.random() - .5);
 }
-
 function spawn(opts) {
   field.querySelectorAll('.met').forEach(m => m.remove());
   const dd = DIFF[G.d], n = opts.length, W = field.clientWidth;
   const M = Math.max(58, Math.min(100, W / (n + 1.2)));
   const dur = G.t === 0 ? dd.dur[0] * .75 : Math.max(dd.dur[1], dd.dur[0] - G.streak * .3);
-  G.speed = (field.clientHeight + M) / dur;
+  G.speed = (field.clientHeight - 60 + M) / dur;
   G.mets = opts.map((v, i) => {
     const el = document.createElement('button');
     el.className = 'met'; el.style.setProperty('--m', M + 'px'); el.style.left = ((i + .5) / n * W) + 'px';
@@ -479,15 +807,29 @@ function spawn(opts) {
     return {el, v, y, M, wob: G.d === 2 ? Math.random() * 6 : 0};
   });
 }
-
+function record(ok) {
+  const st = K().stats, key = Math.min(G.a, G.b) + 'x' + Math.max(G.a, G.b);
+  const tabs = G.t >= 1 && G.t <= 10 ? [G.t] : [...new Set([G.a, G.b])].filter(x => x >= 1 && x <= 10);
+  tabs.forEach(t => { const s = st.t[t] || [0, 0]; s[1]++; if (ok) s[0]++; st.t[t] = s; });
+  const fv = st.f[key] || [0, 0]; if (ok) fv[0]++; else fv[1]++; st.f[key] = fv;
+  if (ok) st.hits++;
+}
+function shoot(x, y) {
+  const g = $('gun'), r = field.getBoundingClientRect(), gx = r.width / 2, gy = r.height - 40;
+  const ang = Math.atan2(x - gx, gy - y) * 180 / Math.PI;
+  g.style.transform = `rotate(${ang}deg)`;
+  beam = {x0: gx, y0: gy - 30, x1: x, y1: y, life: 1};
+}
 function hit(m, x, y) {
   if (G.lock || !G.on || !G.started) return;
-  sfx.pew();
+  sfx.pew(); shoot(x, y);
   if (m.v === G.ans) {
-    G.lock = true; G.streak++; G.right++;
+    G.lock = true; G.streak++; G.right++; G.maxStreak = Math.max(G.maxStreak, G.streak);
+    record(true);
     const mult = G.streak >= 6 ? 3 : G.streak >= 3 ? 2 : 1;
     const bonus = Math.round(Math.max(0, 1 - (m.y + m.M) / field.clientHeight) * 100);
     const pts = Math.round((100 + bonus) * mult * DIFF[G.d].mult); G.score += pts;
+    const c = 1 + (G.d === 2 ? 1 : 0) + (mult === 3 ? 1 : 0); G.coins += c;
     burst(x, y, ['#ffd23f', '#ff8a00', '#fff', '#2ee08a'], 34 + G.streak * 3);
     floatText(x, y, '+' + pts);
     m.el.remove(); G.mets.forEach(o => o !== m && o.el.classList.add('bad'));
@@ -495,16 +837,17 @@ function hit(m, x, y) {
     if (G.streak === 3) { comboText('كومبو ×٢ !'); sfx.combo(1); shake(); }
     else if (G.streak === 6) { comboText('كومبو ×٣ !'); sfx.combo(2); shake(); }
     else if (G.streak > 6 && G.streak % 4 === 0) { comboText('لا يمكن إيقافك!'); sfx.combo(3); shake(); }
-    else { sfx.ok(G.streak); if (Math.random() < .35) comboText(PRAISE[Math.floor(Math.random() * PRAISE.length)], true); }
+    else { sfx.ok(G.streak); setTimeout(sfx.coin, 140); if (Math.random() < .35) comboText(PRAISE[Math.floor(Math.random() * PRAISE.length)], true); }
     $('q').innerHTML = G.full;
     hud();
-    if (G.t !== 0 && G.right >= DIFF[G.d].goal) { setTimeout(() => end(true), 650); return; }
+    if (G.t !== 0 && G.right >= goal()) { setTimeout(() => end(true), 650); return; }
     setTimeout(() => { if (G.on) ask(); }, 600);
   } else miss(m);
 }
-
+const goal = () => G.t === 12 ? 12 : DIFF[G.d].goal;
 function miss(m) {
-  G.lock = true; G.streak = 0; G.retry.push(G.b);
+  G.lock = true; G.streak = 0; G.retry.push(G.t === 12 ? [G.a, G.b] : G.b);
+  record(false);
   if (G.t !== 0) G.lives--;
   if (m) { m.el.classList.add('bad'); burst(m.el.offsetLeft, m.y + m.M / 2, ['#999', '#555'], 14); sfx.bad(); }
   const right = G.mets.find(o => o.v === G.ans); if (right) right.el.classList.add('show');
@@ -516,22 +859,21 @@ function miss(m) {
   if (G.t !== 0 && G.lives <= 0) { setTimeout(() => end(false), 1100); return; }
   setTimeout(() => { if (G.on) ask(); }, 1300);
 }
-
 function hud() {
   const l = Math.max(0, G.lives), H = DIFF[G.d].hearts;
   $('hearts').innerHTML = G.t === 0 ? '' : '♥'.repeat(l) + `<i>${'♥'.repeat(H - l)}</i>`;
   $('hearts').classList.toggle('danger', G.t !== 0 && l === 1);
   $('score').textContent = G.score.toLocaleString('en');
+  $('gcoins').textContent = f(G.coins);
   $('lvl').textContent = DIFF[G.d].name; $('lvl').style.background = DIFF[G.d].col;
-  if (G.t !== 0) $('prog').style.width = (G.right / DIFF[G.d].goal * 100) + '%';
+  if (G.t !== 0) $('prog').style.width = (G.right / goal() * 100) + '%';
 }
-
 function shake() { const g = $('game'); g.classList.remove('quake'); void g.offsetWidth; g.classList.add('quake'); }
 function buddy(good) {
   const b = $('buddy'); b.classList.remove('hop', 'sad'); void b.getBoundingClientRect(); b.classList.add(good ? 'hop' : 'sad');
-  $('mouth').setAttribute('d', good ? 'M40 62 Q50 72 60 62' : 'M40 68 Q50 60 60 68');
-  $('eL').setAttribute('ry', good ? 4 : 7); $('eR').setAttribute('ry', good ? 4 : 7);
-  clearTimeout(G.bt); G.bt = setTimeout(() => { $('mouth').setAttribute('d', 'M40 63 Q50 70 60 63'); $('eL').setAttribute('ry', 7); $('eR').setAttribute('ry', 7); }, 900);
+  const h = (q, k, v) => { const e = b.querySelector('#' + q); if (e) e.setAttribute(k, v); };
+  h('mouth', 'd', good ? 'M40 62 Q50 72 60 62' : 'M40 68 Q50 60 60 68'); h('eL', 'ry', good ? 4 : 7); h('eR', 'ry', good ? 4 : 7);
+  clearTimeout(G.bt); G.bt = setTimeout(() => { h('mouth', 'd', 'M40 63 Q50 70 60 63'); h('eL', 'ry', 7); h('eR', 'ry', 7); }, 900);
 }
 function comboText(txt, small) {
   const c = document.createElement('div'); c.className = 'combo'; c.textContent = txt;
@@ -552,11 +894,11 @@ function confetti() {
   const W = field.clientWidth || innerWidth;
   for (let i = 0; i < 160; i++) parts.push({x: Math.random() * W, y: -20 - Math.random() * 300, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 3, life: 3, c: COLORS[i % COLORS.length], r: 5 + Math.random() * 4, sq: true});
 }
-
 function frame(t) {
   const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
   drawStars(t);
   if (G.on && G.started && !document.hidden) {
+    G.sec += dt;
     if (G.t === 0) {
       G.left -= dt;
       const s = Math.ceil(G.left); $('timer').textContent = f(Math.max(0, s));
@@ -567,7 +909,7 @@ function frame(t) {
       if (G.left <= 0) end(true);
     }
     if (G.on && !G.lock) {
-      const H = field.clientHeight - 40;
+      const H = field.clientHeight - 60;
       for (const m of G.mets) {
         m.y += G.speed * dt;
         const dx = m.wob ? Math.sin(t / 300 + m.wob) * 8 : 0;
@@ -583,6 +925,11 @@ function frame(t) {
   }
   const r = devicePixelRatio || 1;
   fc.setTransform(r, 0, 0, r, 0, 0); fc.clearRect(0, 0, fxc.width, fxc.height);
+  if (beam && (beam.life -= dt * 5) > 0) {
+    fc.globalAlpha = beam.life; fc.lineCap = 'round';
+    fc.strokeStyle = '#7df3ff'; fc.lineWidth = 10; fc.beginPath(); fc.moveTo(beam.x0, beam.y0); fc.lineTo(beam.x1, beam.y1); fc.stroke();
+    fc.strokeStyle = '#fff'; fc.lineWidth = 4; fc.stroke();
+  }
   parts = parts.filter(p => (p.life -= dt * (p.sq ? .5 : 1.4)) > 0);
   for (const p of parts) {
     p.x += p.vx; p.y += p.vy; p.vy += p.sq ? .05 : .25;
@@ -592,18 +939,20 @@ function frame(t) {
   fc.globalAlpha = 1;
   requestAnimationFrame(frame);
 }
-
 function sizeFx() { const r = devicePixelRatio || 1; fxc.width = field.clientWidth * r; fxc.height = field.clientHeight * r; }
 
 function start(t) {
   musicStop();
-  Object.assign(G, {on: true, t, d: P.diff, lives: DIFF[P.diff].hearts, score: 0, streak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0});
-  closeSheet(); show('game'); sizeFx(); parts = [];
-  const col = COLORS[(t || 11) - 1];
+  const k = K();
+  Object.assign(G, {on: true, t, d: k.diff, lives: DIFF[k.diff].hearts, score: 0, coins: 0, streak: 0, maxStreak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0, sec: 0, pool: t === 12 ? weakTables() : []});
+  closeSheet(); show('game'); sizeFx(); parts = []; beam = null;
+  $('buddy').innerHTML = buddySVG(k.hue, k.acc, true);
+  $('gun').innerHTML = rocketSVG(k.rocket); $('gun').style.transform = '';
+  const col = t === 12 ? '#ff8a00' : COLORS[(t || 11) - 1];
   $('ground').style.background = `radial-gradient(ellipse at 50% 0%,${col},${col}aa 60%,#0a1230)`;
   $('timer').classList.toggle('hide', t !== 0); $('timer').textContent = f(60);
   $('prog').style.width = '0';
-  $('q').textContent = t === 0 ? 'تحدي الدقيقة' : t === 11 ? 'كل الجداول' : `جدول ${f(t)}`;
+  $('q').textContent = t === 0 ? 'تحدي الدقيقة' : t === 11 ? 'كل الجداول' : t === 12 ? 'مهمة اليوم' : `جدول ${f(t)}`;
   field.querySelectorAll('.met').forEach(m => m.remove());
   hud();
   const cd = $('count'); let n = 3;
@@ -619,45 +968,54 @@ function end(win) {
   if (!G.on) return;
   G.on = false; musicStop();
   field.querySelectorAll('.met').forEach(m => m.remove());
-  const t = G.t, isMin = t === 0, dd = DIFF[G.d];
-  let stars = 0, rec = false;
-  if (isMin) { rec = G.right > (P.minute[G.d] || 0); if (rec) P.minute[G.d] = G.right; }
-  else if (win) {
+  const k = K(), t = G.t, isMin = t === 0, isDay = t === 12, dd = DIFF[G.d];
+  k.stats.games++; k.stats.sec += G.sec;
+  let stars = 0, rec = false, bonus = 0, dayDone = false;
+  if (isMin) { rec = G.right > (k.minute[G.d] || 0); if (rec) { k.minute[G.d] = G.right; bonus += 20; } }
+  else if (isDay) {
+    if (win && k.daily.last !== today()) {
+      k.daily.streak = k.daily.last === yesterday() ? k.daily.streak + 1 : 1;
+      k.daily.last = today(); k.daily.best = Math.max(k.daily.best, k.daily.streak); bonus += 50; dayDone = true;
+    }
+  } else if (win) {
     const ratio = G.lives / dd.hearts;
     stars = ratio >= 1 ? 3 : ratio >= .5 ? 2 : 1;
-    if (stars > (P.stars[t] || 0)) P.stars[t] = stars;
-    if (G.d + 1 > (P.medal[t] || 0)) P.medal[t] = G.d + 1;
-    const k = t + '-' + G.d; rec = G.score > (P.best[k] || 0); if (rec) P.best[k] = G.score;
+    if (stars > (k.stars[t] || 0)) k.stars[t] = stars;
+    if (G.d + 1 > (k.medal[t] || 0)) k.medal[t] = G.d + 1;
+    const key = t + '-' + G.d; rec = G.score > (k.best[key] || 0); if (rec) k.best[key] = G.score;
+    bonus += stars * 10;
   }
-  save();
+  const gained = G.coins + bonus; earnCoins(gained);
+  save(); checkBadges();
   const party = (win && !isMin) || rec;
   if (party) { confetti(); sfx.win(); if (rec) sfx.record(); } else if (!isMin) sfx.lose(); else sfx.go();
+  if (gained) setTimeout(sfx.cash, party ? 1900 : 600);
   const nextT = t >= 1 && t < 11 ? t + 1 : 0;
-  const harder = win && !isMin && stars === 3 && G.d < 2;
-  const title = isMin ? `أصبت ${f(G.right)} نيزكًا!` : win ? (stars === 3 ? 'مهمة كاملة!' : 'نجحت المهمة!') : 'انتهت القلوب!';
-  const msg = isMin ? (rec ? `رقم قياسي جديد في «${dd.name}»!` : `رقمك القياسي ${f(P.minute[G.d])}. هل تتجاوزه؟`) :
+  const harder = win && !isMin && !isDay && stars === 3 && G.d < 2;
+  const title = isMin ? `أصبت ${f(G.right)} نيزكًا!` : isDay ? (win ? (dayDone ? `شعلة ${days(k.daily.streak)}!` : 'أحسنت التدريب!') : 'كادت تنجح!') : win ? (stars === 3 ? 'مهمة كاملة!' : 'نجحت المهمة!') : 'انتهت القلوب!';
+  const msg = isMin ? (rec ? `رقم قياسي جديد في «${dd.name}»!` : `رقمك القياسي ${f(k.minute[G.d])}. هل تتجاوزه؟`) :
+    isDay ? (win ? (dayDone ? 'أنجزت مهمة اليوم. عُد غدًا لتكبر الشعلة!' : 'المهمة منجزة اليوم، وهذا تدريب إضافي رائع.') : 'حاول مرة أخرى، فالمهمة تنتظرك اليوم.') :
     win ? (harder ? `بلا أي خطأ! هل تجرؤ على مستوى «${DIFF[G.d + 1].name}»؟` : stars === 3 ? 'بلا أي خطأ. أنت بطل الفضاء!' : 'جرّب مرة أخرى لتجمع ٣ نجوم.') :
-    `أصبت ${f(G.right)} من ${f(dd.goal)}. ${G.d > 0 ? 'جرّب مستوى أسهل، أو ' : ''}تدرّب في «تعلّم» ثم عُد أقوى!`;
-  const playNext = win && !isMin && nextT && unlocked(nextT);
+    `أصبت ${f(G.right)} من ${f(goal())}. ${G.d > 0 ? 'جرّب مستوى أسهل، أو ' : ''}تدرّب في «تعلّم» ثم عُد أقوى!`;
+  const playNext = win && !isMin && !isDay && nextT && unlocked(nextT);
   setTimeout(() => sheet(`<div class="res">
     <div class="tag" style="background:${dd.col}">${dd.name}</div>
     <h2>${title}</h2>
-    ${isMin ? '' : `<div class="medal">${[0, 1, 2].map(i => i < stars ? `<b style="animation-delay:${.15 + i * .25}s">★</b>` : '<i>★</i>').join('')}</div>`}
+    ${isMin || isDay ? '' : `<div class="medal">${[0, 1, 2].map(i => i < stars ? `<b style="animation-delay:${.15 + i * .25}s">★</b>` : '<i>★</i>').join('')}</div>`}
+    ${isDay && dayDone ? `<div style="width:90px;height:100px;margin:4px auto">${FLAME}</div>` : ''}
     <div class="pts">${G.score.toLocaleString('en')}</div><div class="best">${rec && !isMin ? 'أفضل نتيجة جديدة!' : ''}</div>
+    ${gained ? `<div class="earn">+${f(gained)} <span class="coin"></span></div>` : ''}
     <p>${msg}</p>
     <div class="row">
       ${harder ? `<button class="big blue" data-a="harder" data-t="${t}">جرّب «${DIFF[G.d + 1].name}»</button>` : ''}
       ${playNext ? `<button class="big gold" data-a="next" data-t="${nextT}">${nextT === 11 ? 'الكوكب الأخير' : 'الكوكب التالي'}</button>` : ''}
-      <button class="big ${playNext || harder ? 'ghost' : 'gold'}" data-a="${isMin ? 'minute' : 'play'}" data-t="${t}">العب مرة أخرى</button>
+      <button class="big ${playNext || harder ? 'ghost' : 'gold'}" data-a="${isMin ? 'minute' : isDay ? 'daily' : 'play'}" data-t="${t}">العب مرة أخرى</button>
       ${!win && !isMin && G.d > 0 ? `<button class="big ghost" data-a="easier" data-t="${t}">جرّب «${DIFF[G.d - 1].name}»</button>` : ''}
       ${!win && !isMin && t <= 10 ? `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم الجدول</button>` : ''}
+      ${!win && isDay ? `<button class="big ghost" data-a="learnweak">تعلّم جدول ${f(G.pool[0])}</button>` : ''}
       <button class="big ghost" data-a="map">الخريطة</button>
     </div></div>`), party ? 700 : 400);
 }
-$('sbox').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.a === 'harder' || b.dataset.a === 'easier') { P.diff = Math.max(0, Math.min(2, G.d + (b.dataset.a === 'harder' ? 1 : -1))); save(); start(+b.dataset.t); }
-});
 
 field.addEventListener('pointerdown', e => {
   const el = e.target.closest('.met'); if (!el) return;
@@ -667,7 +1025,7 @@ field.addEventListener('pointerdown', e => {
   hit(m, e.clientX - r.left, e.clientY - r.top);
 });
 function home() { G.on = false; musicStop(); closeSheet(); show('home'); renderMap(); }
-$('quit').addEventListener('click', () => { sfx.click(); home(); });
+$('quit').addEventListener('click', () => { sfx.click(); if (G.started) { K().stats.sec += G.sec; save(); } home(); });
 
 /* ---------- Learn ---------- */
 const L = {t: 3, k: 4};
@@ -690,12 +1048,13 @@ $('plus').addEventListener('click', () => { if (L.k < 10) { L.k++; renderLearn()
 $('minus').addEventListener('click', () => { if (L.k > 1) { L.k--; renderLearn(); blip(); } });
 $('jumps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { L.k = +b.dataset.k; renderLearn(); blip(); } });
 $('lback').addEventListener('click', home);
-$('lplay').addEventListener('click', () => { let t = L.t; while (t > 1 && !unlocked(t)) t--; planetSheet(t); });
+$('lplay').addEventListener('click', () => { let t = L.t; while (t > 1 && !unlocked(t)) t--; show('home'); renderMap(); planetSheet(t); });
 
 document.addEventListener('visibilitychange', () => { last = 0; if (document.hidden) musicStop(); else if (G.on && G.started) musicStart(); });
 addEventListener('resize', () => { sizeStars(); if (G.on) sizeFx(); else if (!$('home').classList.contains('hide')) renderMap(); });
 
-sizeStars(); renderMap(); requestAnimationFrame(frame);
+sizeStars(); requestAnimationFrame(frame);
+if (S.kids.length) { save(); renderMap(); } else { NEW.hue = 0; kidsSheet(); }
 window.__G = G;
 }
 </script>
