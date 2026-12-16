@@ -168,6 +168,10 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 .hunt small{display:block;color:var(--gold);letter-spacing:3px;font-size:15px}.hunt small i{font-style:normal;color:rgba(255,255,255,.25)}
 .hunt.ok span{background:rgba(46,224,138,.14);border-color:rgba(46,224,138,.4)}
 .tamed{color:#c39bff;font-weight:800}
+.mrows{display:grid;gap:6px;margin:10px 0;text-align:start}
+.mrow{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:6px 12px;font-weight:700;font-size:16px;line-height:1.35}
+.mrow.ok{background:rgba(46,224,138,.13)}
+.planet .mst{position:absolute;top:-6px;right:-6px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#063;font-size:18px;font-weight:800;display:grid;place-items:center;box-shadow:0 3px 0 #149e5f;text-shadow:none;font-style:normal;z-index:2}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1a2560;padding:10px 20px;border-radius:99px;font-weight:800;z-index:30;opacity:0;pointer-events:none;white-space:nowrap}
 #toast.on{animation:toast 1.8s}
 @keyframes toast{10%,80%{opacity:1}100%{opacity:0}}
@@ -449,7 +453,43 @@ const K = () => S.kids[S.cur] || S.kids[0];
 const f = n => S.settings.ar ? String(n).replace(/\d/g, d => AR[d]) : String(n);
 const totalStars = () => Object.values(K().stars).reduce((a, b) => a + b, 0);
 const MINE = 13;
-const unlocked = t => K().all || t === 1 || t === MINE || (K().stars[t - 1] || 0) > 0;
+/* ---------- Pyramid order: a planet opens only once the one before it is mastered ---------- */
+// Teaching order, easiest first: 4 builds on 2, 8 on 4, and 7 comes last.
+const ORDER = [1, 10, 2, 5, 3, 4, 9, 6, 8, 7];
+const PATH = [...ORDER, 11];
+const prevOf = t => t === 11 ? ORDER[ORDER.length - 1] : ORDER[ORDER.indexOf(t) - 1];
+const gateMode = k => (k || K()).gate || 'strict';
+function speedOf(t, k) {
+  const sp = ((k || K()).stats.sp || {})[t] || '';
+  const ones = [...sp].filter(c => c === '1').length;
+  return {n: sp.length, fast: ones, ok: sp.length >= 8 && ones / sp.length >= .75, pct: sp.length ? Math.round(ones / sp.length * 100) : 0};
+}
+function mastery(t, k) {
+  k = k || K();
+  const stars = (k.stars[t] || 0) >= 3, sp = speedOf(t, k);
+  const stubs = stubborn(k).filter(([a, b]) => a === t || b === t);
+  const strict = gateMode(k) === 'strict';
+  return {stars, speed: sp.ok, sp, stubs, strict, done: stars && (!strict || (sp.ok && !stubs.length))};
+}
+function opened(k) {
+  k = k || K();
+  if (!k.opened) {
+    // Keep every planet the old rules had opened, and the ones before it on the new path.
+    k.opened = {};
+    let far = 0;
+    PATH.forEach((t, i) => { if (t === 1 || (k.stars[t - 1] || 0) > 0 || (k.stars[t] || 0) > 0) far = i; });
+    PATH.slice(0, far + 1).forEach(t => { k.opened[t] = 1; });
+  }
+  return k.opened;
+}
+const unlocked = t => K().all || t === MINE || t === 1 || !!opened()[t] || mastery(prevOf(t)).done;
+const frontier = () => { let f0 = 1; for (const t of PATH) if (unlocked(t)) f0 = t; return f0; };
+const nextOnPath = t => PATH[PATH.indexOf(t) + 1] || 0;
+function masteryRows(t) {
+  const m = mastery(t), row = (ok, txt) => `<div class="mrow ${ok ? 'ok' : ''}"><span>${ok ? '✅' : '⏳'}</span><span>${txt}</span></div>`;
+  return `<div class="mrows">${row(m.stars, '٣ نجوم: جولة كاملة بلا خطأ')}${m.strict ? row(m.speed, m.sp.n >= 8 ? `إجابات سريعة: ${f(m.sp.pct)}٪ (المطلوب ٧٥٪)` : `إجابات سريعة: أجب ${f(8 - m.sp.n)} مرات أخرى لنقيس سرعتك`) +
+    row(!m.stubs.length, m.stubs.length ? `روّض نيازكه العنيدة: ${m.stubs.slice(0, 4).map(([a, b]) => f(a) + ' × ' + f(b)).join('، ')}` : 'لا نيازك عنيدة في هذا الجدول') : ''}</div>`;
+}
 const show = id => ['home', 'game', 'learn'].forEach(s => $(s).classList.toggle('hide', s !== id));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const dayKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -653,16 +693,18 @@ function renderMap() {
   const pts = Array.from({length: N}, (_, i) => ({x: W / 2 + Math.sin(i * 1.15) * W * .28, y: (N - i - .5) * gap + 70}));
   let d = `M${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < N; i++) { const a = pts[i - 1], b = pts[i]; d += ` C${a.x} ${a.y - gap / 2} ${b.x} ${b.y + gap / 2} ${b.x} ${b.y}`; }
-  let next = 0;
-  for (let t = 1; t <= 11 && !next; t++) if (unlocked(t) && !(k.stars[t] > 0)) next = t;
+  const op = opened(k), fresh = [];
+  PATH.forEach(t => { if (unlocked(t) && !op[t]) { op[t] = 1; fresh.push(t); } });
+  if (fresh.length) { save(); fresh.forEach(t => toast(t === 11 ? 'فُتح الكوكب الأخير «كل الجداول»! 🏆' : `أتقنت ما قبله، ففُتح كوكب جدول ${f(t)}! 🚀`)); sfx.badge(); }
+  const next = frontier();
   const h = pts.map((p, i) => {
     if (i === 11) return minePlanet(p);
-    const t = i + 1, last = t === 11, lock = !unlocked(t), s = k.stars[t] || 0, md = k.medal[t];
+    const t = PATH[i], last = t === 11, mastered = !last && mastery(t, k).done, lock = !unlocked(t), s = k.stars[t] || 0, md = k.medal[t];
     return `<button class="planet ${lock ? 'lock' : ''} ${t === next ? 'next' : ''}" data-t="${t}" style="left:${p.x}px;top:${p.y}px" aria-label="${last ? 'كل الجداول' : 'جدول ' + t}">
-      <span class="ball" style="background:radial-gradient(circle at 35% 30%,${COLORS[i]}cc,${COLORS[i]} 60%)">${last ? '★' : f(t)}${md ? `<em class="md" style="background:${DIFF[md - 1].col}">${DIFF[md - 1].name}</em>` : ''}</span>
+      <span class="ball" style="background:radial-gradient(circle at 35% 30%,${COLORS[t - 1]}cc,${COLORS[t - 1]} 60%)">${mastered ? '<em class="mst">✓</em>' : ''}${last ? '★' : f(t)}${md ? `<em class="md" style="background:${DIFF[md - 1].col}">${DIFF[md - 1].name}</em>` : ''}</span>
       <span class="st">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></span></button>`;
   }).join('');
-  const at = pts[(next || 11) - 1];
+  const at = pts[PATH.indexOf(next)];
   path.innerHTML = `<svg class="trail"><path d="${d}" stroke="rgba(255,255,255,.25)" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round" fill="none"/></svg>${h}${rocketSVG(k.rocket, 'rocket')}`;
   const rk = path.querySelector('.rocket'); rk.style.left = (at.x + (at.x > W / 2 ? -66 : 66)) + 'px'; rk.style.top = (at.y - 10) + 'px';
   requestAnimationFrame(() => { const m = $('map'); m.scrollTop = at.y - m.clientHeight / 2; });
@@ -705,14 +747,18 @@ function planetSheet(t) {
     return;
   }
   if (!unlocked(t)) {
-    sheet(`<h2>الكوكب مقفل</h2><p>اجمع نجمة واحدة على الأقل في كوكب ${f(t - 1)} لتفتحه.</p>
-      <div class="row">${last ? '' : `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم جدول ${f(t)} الآن</button>`}<button class="big ghost" data-a="close">حسنًا</button></div>`);
+    const pv = prevOf(t);
+    sheet(`<h2>الكوكب مقفل 🔒</h2><p>يُفتح ${last ? 'الكوكب الأخير' : 'كوكب جدول ' + f(t)} حين تتقن جدول ${f(pv)}:</p>${masteryRows(pv)}
+      <div class="row"><button class="big gold" data-a="play" data-t="${pv}">تدرّب في كوكب ${f(pv)}</button>
+      <button class="big ghost" data-a="learn" data-t="${pv}">تعلّم جدول ${f(pv)}</button>
+      ${mastery(pv).stubs.length ? `<button class="big ghost" data-a="mine">روّض النيازك في ${esc(mineName())}</button>` : ''}</div>`);
     return;
   }
   const dd = DIFF[k.diff], best = k.best[t + '-' + k.diff] || 0;
   sheet(`<h2>${last ? 'الكوكب الأخير: كل الجداول' : 'كوكب جدول ' + f(t)}</h2>
     ${diffPick(t)}
     <p>أصِب ${f(dd.goal)} نيازك صحيحة قبل أن تصل الأرض.${best ? '<br>أفضل نتيجة في «' + dd.name + '»: ' + f(best) : ''}</p>
+    ${last ? '' : mastery(t).done ? `<p style="color:var(--green);font-weight:800">✅ أتقنت جدول ${f(t)}!</p>` : `<p style="margin-bottom:0">لإتقان الجدول وفتح ${nextOnPath(t) === 11 ? 'الكوكب الأخير' : 'كوكب ' + f(nextOnPath(t))}:</p>${masteryRows(t)}`}
     <div class="row"><button class="big gold" data-a="play" data-t="${t}">انطلق!</button>
     ${last ? '' : `<button class="big ghost" data-a="learn" data-t="${t}">تعلّم أولًا</button>`}</div>`);
 }
@@ -763,6 +809,7 @@ $('sbox').addEventListener('click', e => {
   if (a === 'gateok') { gateCheck(); return; }
   if (a === 'kids') { kidsSheet(); return; }
   if (a === 'rename') { NEW.name = k.name; NEW.hue = k.hue; NEW.edit = S.cur; profileForm(); return; }
+  if (a === 'gatemode') { k.gate = b.dataset.v; save(); reportSheet(); renderMap(); return; }
   if (a === 'unlockall') { k.all = !k.all; save(); reportSheet(); renderMap(); return; }
   if (a === 'reset') { b.dataset.sure ? (Object.assign(k, newKid(k.name, k.hue), {id: k.id}), save(), reportSheet(), renderMap()) : (b.dataset.sure = 1, b.textContent = 'اضغط مرة أخرى للتأكيد'); return; }
   if (a === 'delete') {
@@ -778,6 +825,7 @@ $('sbox').addEventListener('click', e => {
   else if (a === 'daily') start(12);
   else if (a === 'harder' || a === 'easier') { k.diff = Math.max(0, Math.min(2, G.d + (a === 'harder' ? 1 : -1))); save(); start(t); }
   else if (a === 'learnweak') openLearn(weakTables()[0]);
+  else if (a === 'mine') { home(); showMine(); }
 });
 $('path').addEventListener('click', e => { const b = e.target.closest('.planet'); if (b) { sfx.click(); planetSheet(+b.dataset.t); } });
 $('minute').addEventListener('click', () => { sfx.click(); minuteSheet(); });
@@ -837,7 +885,7 @@ function greet() {
     const first = NEW.fresh; NEW.fresh = false;
     title = first ? `أهلًا بك يا ${n}!` : `${hi} يا ${n}!`;
     const s = streakNow(k), done = k.daily.last === today(), opts = [];
-    let next = 0; for (let t = 1; t <= 11 && !next; t++) if (unlocked(t) && !(k.stars[t] > 0)) next = t;
+    const next = frontier();
     if (first) opts.push('أنا رائد فضائك، وسأرافقك في رحلة جدول الضرب. هيا نبدأ!');
     else {
       if (!done) opts.push(s >= 2 ? `شعلتك ${days(s)}، لا تدعها تنطفئ! مهمة اليوم تنتظرك 🔥` : 'مهمة اليوم تنتظرك، هل أنت جاهز؟ 🔥');
@@ -967,7 +1015,10 @@ function reportSheet() {
     <div class="advice">${n < 10 ? 'العب بضع جولات ليظهر التقرير بدقة.' : `ننصح بالتدرّب على جدول ${weak.map(f).join(' و')}. مهمة اليوم مبنية عليها تلقائيًا.`}</div>
     <h3>إدارة الملف</h3>
     <div class="mini"><button data-a="rename">تعديل الاسم واللون</button><button data-a="kids">تبديل الطفل</button>
-    <button data-a="unlockall">${k.all ? 'إقفال الكواكب بالتتابع' : 'افتح كل الكواكب'}</button><button data-a="reset" class="red">تصفير التقدّم</button><button data-a="delete" class="red">حذف الملف</button></div>
+    </div><div class="lbl" style="text-align:start">التدرّج بين الكواكب</div>
+    <div class="seg"><button data-a="gatemode" data-v="strict" class="${gateMode(k) === 'strict' ? 'on' : ''}">صارم: إتقان كامل</button><button data-a="gatemode" data-v="flex" class="${gateMode(k) === 'flex' ? 'on' : ''}">مرن: ٣ نجوم فقط</button></div>
+    <p style="font-size:13px;text-align:start">صارم: لا يُفتح الكوكب التالي حتى يحصل الطفل على ٣ نجوم، ويجيب بسرعة، ويروّض كل نيازك الجدول العنيدة. الكواكب المفتوحة تبقى مفتوحة.</p>
+    <div class="mini"><button data-a="unlockall">${k.all ? 'إقفال الكواكب بالتتابع' : 'افتح كل الكواكب'}</button><button data-a="reset" class="red">تصفير التقدّم</button><button data-a="delete" class="red">حذف الملف</button></div>
     <p style="font-size:13px;margin-top:14px">البيانات محفوظة على هذا الجهاز فقط.</p></div>`);
 }
 
@@ -1084,6 +1135,8 @@ function record(ok, slow) {
   }
   const tabs = G.t >= 1 && G.t <= 10 ? [G.t] : [...new Set([G.a, G.b])].filter(x => x >= 1 && x <= 10);
   tabs.forEach(t => { const s = st.t[t] || [0, 0]; s[1]++; if (ok) s[0]++; st.t[t] = s; });
+  st.sp = st.sp || {};
+  tabs.forEach(t => { st.sp[t] = ((st.sp[t] || '') + (ok && !slow ? '1' : '0')).slice(-20); });
   const fv = st.f[key] || [0, 0]; if (ok) fv[0]++; else fv[1]++; st.f[key] = fv;
   if (ok) st.hits++;
   return res;
@@ -1271,7 +1324,7 @@ function end(win) {
   const party = (win && !isMin) || rec;
   if (party) { confetti(); sfx.win(); if (rec) sfx.record(); } else if (!isMin) sfx.lose(); else sfx.go();
   if (gained) setTimeout(sfx.cash, party ? 1900 : 600);
-  const nextT = t >= 1 && t < 11 ? t + 1 : 0;
+  const nextT = t >= 1 && t <= 10 ? nextOnPath(t) : 0;
   const harder = win && !isMin && !isDay && stars === 3 && G.d < 2;
   const nm = callName(), title = isMin ? `أصبت ${f(G.right)} نيزكًا${nm ? ' يا ' + nm : ''}!` : isDay ? (win ? (dayDone ? `شعلة ${days(k.daily.streak)}!` : 'أحسنت التدريب!') : 'كادت تنجح!') : win ? (stars === 3 ? (nm ? `مهمة كاملة يا ${nm}!` : 'مهمة كاملة!') : (nm ? `أحسنت يا ${nm}!` : 'نجحت المهمة!')) : 'انتهت القلوب!';
   const msg = isMin ? (rec ? `رقم قياسي جديد في «${dd.name}»!` : `رقمك القياسي ${f(k.minute[G.d])}. هل تتجاوزه؟`) :
@@ -1279,6 +1332,9 @@ function end(win) {
     win ? (harder ? `بلا أي خطأ! هل تجرؤ على مستوى «${DIFF[G.d + 1].name}»؟` : stars === 3 ? `بلا أي خطأ. أنت بطل الفضاء${nm ? ' يا ' + nm : ''}!` : 'جرّب مرة أخرى لتجمع ٣ نجوم.') :
     `أصبت ${f(G.right)} من ${f(goal())}. ${G.d > 0 ? 'جرّب مستوى أسهل، أو ' : ''}تدرّب في «تعلّم» ثم عُد أقوى!`;
   const playNext = win && !isMin && !isDay && nextT && unlocked(nextT);
+  const isTab = t >= 1 && t <= 10, gotIt = isTab && nextT && !opened()[nextT] && unlocked(nextT);
+  const mBlock = !isTab || k.all ? '' : gotIt ? `<p style="color:var(--green);font-weight:800">✅ أتقنت جدول ${f(t)}! فُتح ${nextT === 11 ? 'الكوكب الأخير' : 'كوكب جدول ' + f(nextT)} 🚀</p>` : mastery(t).done ? '' : `<p style="margin-bottom:0">لإتقان جدول ${f(t)}:</p>${masteryRows(t)}`;
+  if (gotIt) { opened()[nextT] = 1; save(); }
   setTimeout(() => sheet(`<div class="res">
     <div class="tag" style="background:${dd.col}">${dd.name}</div>
     <h2>${title}</h2>
@@ -1287,7 +1343,7 @@ function end(win) {
     <div class="pts">${G.score.toLocaleString('en')}</div>
     ${G.tamed.length ? `<p class="tamed">⚡ روّضت ${G.tamed.length === 1 ? 'نيزكًا عنيدًا' : f(G.tamed.length) + ' نيازك عنيدة'}: ${G.tamed.map(([a, b]) => f(Math.min(a, b)) + ' × ' + f(Math.max(a, b))).join('، ')}</p>` : ''}<div class="best">${rec && !isMin ? 'أفضل نتيجة جديدة!' : ''}</div>
     ${gained ? `<div class="earn">+${f(gained)} <span class="coin"></span></div>` : ''}
-    <p>${msg}</p>
+    <p>${msg}</p>${mBlock}
     <div class="row">
       ${harder ? `<button class="big blue" data-a="harder" data-t="${t}">جرّب «${DIFF[G.d + 1].name}»</button>` : ''}
       ${playNext ? `<button class="big gold" data-a="next" data-t="${nextT}">${nextT === 11 ? 'الكوكب الأخير' : 'الكوكب التالي'}</button>` : ''}
@@ -1330,7 +1386,7 @@ $('plus').addEventListener('click', () => { if (L.k < 10) { L.k++; renderLearn()
 $('minus').addEventListener('click', () => { if (L.k > 1) { L.k--; renderLearn(); blip(); } });
 $('jumps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { L.k = +b.dataset.k; renderLearn(); blip(); } });
 $('lback').addEventListener('click', home);
-$('lplay').addEventListener('click', () => { let t = L.t; while (t > 1 && !unlocked(t)) t--; show('home'); renderMap(); planetSheet(t); });
+$('lplay').addEventListener('click', () => { let t = L.t; if (!unlocked(t)) t = frontier(); show('home'); renderMap(); planetSheet(t); });
 
 document.addEventListener('visibilitychange', () => { last = 0; if (document.hidden) musicStop(); else if (G.on && G.started) { musicStart(); wake(true); } });
 addEventListener('resize', () => { sizeStars(); if (G.on) sizeFx(); else if (!$('home').classList.contains('hide')) renderMap(); });
