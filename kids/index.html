@@ -153,6 +153,21 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 @keyframes glow{50%{box-shadow:inset -12px -14px 0 rgba(0,0,0,.22),inset 8px 8px 0 rgba(255,255,255,.18),0 0 0 12px rgba(155,92,255,.25),0 0 50px rgba(200,150,255,.6)}}
 .facts2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .facts2 span{background:rgba(155,92,255,.22);border:1px solid rgba(200,160,255,.5);border-radius:12px;padding:2px 12px;font-weight:800}
+.qbar{position:relative}
+.qbar.stub .q{border-color:#c39bff;box-shadow:0 0 0 4px rgba(155,92,255,.35),0 0 34px rgba(170,110,255,.7);animation:stubq 1.6s ease-in-out infinite}
+@keyframes stubq{50%{box-shadow:0 0 0 7px rgba(155,92,255,.2),0 0 46px rgba(190,140,255,.9)}}
+.stubtag{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;background:linear-gradient(90deg,#7a3cff,#b65cff);color:#fff;font-weight:800;font-size:15px;padding:2px 12px;border-radius:99px;box-shadow:0 3px 0 #4a1ea8;z-index:4;display:none}
+.qbar.stub .stubtag{display:block;animation:hi .4s cubic-bezier(.3,1.6,.5,1)}
+.dots3{letter-spacing:2px;margin-inline-start:6px}.dots3 i{font-style:normal;opacity:.35}
+.met.boss::after{background:radial-gradient(circle at 34% 30%,#c79bff,#7a3cff 55%,#3d1a8a);box-shadow:inset -6px -8px 0 rgba(0,0,0,.3),0 0 0 3px rgba(200,150,255,.6),0 0 22px rgba(170,110,255,.8)}
+.met.boss::before{background:linear-gradient(to top,rgba(190,120,255,.8),rgba(120,60,255,0))}
+.hint{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:min(92%,460px);background:#fff7e0;color:#1d1a3a;border-radius:20px;padding:10px 16px;z-index:7;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:18px;line-height:1.45;text-align:center;animation:hi .4s cubic-bezier(.3,1.6,.5,1)}
+.hint b{color:#5b2bc4}.hint .ht{display:block;font-weight:800;color:#7a3cff;font-size:15px}
+.hunt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0;text-align:center}
+.hunt span{background:rgba(155,92,255,.2);border:2px solid rgba(190,140,255,.45);border-radius:14px;padding:6px 8px;font-weight:800;line-height:1.3}
+.hunt small{display:block;color:var(--gold);letter-spacing:3px;font-size:15px}.hunt small i{font-style:normal;color:rgba(255,255,255,.25)}
+.hunt.ok span{background:rgba(46,224,138,.14);border-color:rgba(46,224,138,.4)}
+.tamed{color:#c39bff;font-weight:800}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1a2560;padding:10px 20px;border-radius:99px;font-weight:800;z-index:30;opacity:0;pointer-events:none;white-space:nowrap}
 #toast.on{animation:toast 1.8s}
 @keyframes toast{10%,80%{opacity:1}100%{opacity:0}}
@@ -296,6 +311,7 @@ input.nm:focus{outline:none;border-color:var(--gold)}
   <div class="qbar">
     <span id="buddy"></span>
     <div class="q" id="q"></div>
+    <span class="stubtag" id="stubtag"></span>
   </div>
   <div id="field"><canvas id="fx"></canvas><div class="ground" id="ground"></div><span class="gun" id="gun"></span><div id="count"></div></div>
 </section>
@@ -360,6 +376,8 @@ const BADGES = [
   {id: 'ten', g: '١٠', name: 'سيد الجداول', how: 'نجوم في الجداول العشرة'},
   {id: 'final', g: '★', name: 'الكوكب الأخير', how: 'انجح في «كل الجداول»'},
   {id: 'mine', g: '♛', name: 'سيّد كوكبه', how: 'انجح في كوكبك الخاص'},
+  {id: 'tame1', g: '⚡', name: 'المروّض', how: 'روّض أول نيزك عنيد'},
+  {id: 'tame10', g: '١٠⚡', name: 'سيّد النيازك', how: 'روّض ١٠ نيازك عنيدة'},
   {id: 'flash', g: '٢٠', name: 'البرق', how: '٢٠ في تحدي الدقيقة'},
   {id: 'day3', g: '٣ي', name: 'مثابر', how: '٣ أيام متتالية'},
   {id: 'day7', g: '٧ي', name: 'أسبوع كامل', how: '٧ أيام متتالية'},
@@ -388,6 +406,44 @@ try {
     }
   }
 } catch (e) {}
+/* ---------- Stubborn facts: what this child gets wrong, until it is tamed ---------- */
+// Each missed fact gets a box 0..TAME. A quick right answer moves it up one box,
+// at most once per round, so taming takes several rounds. A miss sends it back to 0.
+const TAME = 3;
+const fkey = (a, b) => Math.min(a, b) + 'x' + Math.max(a, b);
+function meters(k) {
+  k = k || K();
+  if (!k.m) {
+    k.m = {};
+    for (const [key, v] of Object.entries(k.stats.f || {})) if (v[1] > 0) k.m[key] = {b: v[0] >= v[1] * 3 ? 2 : v[0] >= v[1] ? 1 : 0, n: v[1], s: 0};
+  }
+  return k.m;
+}
+function stubborn(k) {
+  return Object.entries(meters(k)).filter(([, v]) => v.b < TAME).sort((x, y) => x[1].b - y[1].b || y[1].n - x[1].n).map(([key]) => key.split('x').map(Number));
+}
+const tamedFacts = k => Object.entries(meters(k)).filter(([, v]) => v.b >= TAME).map(([key]) => key.split('x').map(Number));
+const boxOf = (a, b) => { const e = meters()[fkey(a, b)]; return e ? e.b : TAME; };
+const dots3 = n => '●'.repeat(n) + `<i>${'●'.repeat(TAME - n)}</i>`;
+function pickStub(test) {
+  const list = stubborn().filter(test || (() => true)).filter(([a, b]) => fkey(a, b) !== fkey(G.a || 0, G.b || 0));
+  return list.length ? list[Math.floor(Math.pow(Math.random(), 1.6) * list.length)] : null;
+}
+/* A short trick for a fact, shown after a miss. */
+function factTip(a, b) {
+  const x = Math.min(a, b), y = Math.max(a, b), p = x * y;
+  if (x === 7 && y === 8) return `تذكّر ٥ ٦ ٧ ٨: <b>٥٦ = ٧ × ٨</b>`;
+  if (x === 1) return `أي عدد × ١ يبقى كما هو: <b>${f(y)}</b>`;
+  if (y === 10) return `أضف صفرًا: <b>${f(x)} × ١٠ = ${f(p)}</b>`;
+  if (x === 2 || y === 2) return `× ٢ يعني الضعف: <b>${f(x * y / 2)} + ${f(x * y / 2)} = ${f(p)}</b>`;
+  if (y === 9 || x === 9) { const o = x === 9 ? y : x; return `خدعة الأصابع: اثنِ الإصبع رقم ${f(o)}، يبقى ${f(o - 1)} قبله و${f(10 - o)} بعده: <b>${f(p)}</b>`; }
+  if (x === 5 || y === 5) { const o = x === 5 ? y : x; return `× ٥ نصف × ١٠: <b>${f(o)} × ١٠ = ${f(o * 10)}</b>، ونصفه <b>${f(p)}</b>`; }
+  if (x === y) return `عدد في نفسه: <b>${f(x)} × ${f(x)} = ${f(p)}</b>. احفظه كصورة مربعة!`;
+  if (x === 4 || y === 4) { const o = x === 4 ? y : x; return `× ٤ ضاعف مرتين: <b>${f(o)} ← ${f(o * 2)} ← ${f(p)}</b>`; }
+  if (y === 8) return `× ٨ ضاعف ثلاث مرات: <b>${f(x)} ← ${f(x * 2)} ← ${f(x * 4)} ← ${f(p)}</b>`;
+  if (x === 3) return `× ٣ يعني ثلاث مرات: <b>${f(y)} + ${f(y)} + ${f(y)} = ${f(p)}</b>`;
+  return `قسّمها: <b>${f(y)} × ٥ = ${f(y * 5)}</b>، ثم أضف <b>${f(y)} × ${f(x - 5)} = ${f(y * (x - 5))}</b>، المجموع <b>${f(p)}</b>`;
+}
 const save = () => { try { localStorage.setItem('jadwel.v3', JSON.stringify(S)); } catch (e) {} };
 const K = () => S.kids[S.cur] || S.kids[0];
 const f = n => S.settings.ar ? String(n).replace(/\d/g, d => AR[d]) : String(n);
@@ -567,7 +623,7 @@ function checkBadges() {
   const has = {
     win: st.length > 0, perfect: Object.values(k.stars).some(s => s >= 3), fire: !!k.badges.fire || (G.maxStreak || 0) >= 6,
     hard: Object.values(k.medal).some(m => m >= 3), five: st.filter(t => t <= 10).length >= 5,
-    ten: [1,2,3,4,5,6,7,8,9,10].every(t => k.stars[t] > 0), final: k.stars[11] > 0, mine: k.stars[13] > 0, flash: mins.some(m => m >= 20),
+    ten: [1,2,3,4,5,6,7,8,9,10].every(t => k.stars[t] > 0), final: k.stars[11] > 0, mine: k.stars[13] > 0, tame1: (k.tamedTotal || 0) >= 1, tame10: (k.tamedTotal || 0) >= 10, flash: mins.some(m => m >= 20),
     day3: k.daily.best >= 3, day7: k.daily.best >= 7, hits: k.stats.hits >= 100, rich: k.earned >= 500, shop: k.owned.length > 2
   };
   const fresh = BADGES.filter(b => has[b.id] && !k.badges[b.id]);
@@ -620,6 +676,7 @@ function minePlanet(p) {
 }
 /* The facts this child misses most, from their own answers. */
 function myFacts() {
+  const st = stubborn(); if (st.length) return st.slice(0, 10);
   return Object.entries(K().stats.f).filter(([, v]) => v[1] > 0).sort((a, b) => (b[1][1] - b[1][0] * .2) - (a[1][1] - a[1][0] * .2)).slice(0, 8).map(([key]) => key.split('x').map(Number));
 }
 function showMine() {
@@ -641,7 +698,8 @@ function planetSheet(t) {
     const dd = DIFF[k.diff], best = k.best[t + '-' + k.diff] || 0, fs = myFacts().slice(0, 6);
     sheet(`<h2>${esc(mineName())} 👑</h2><div style="width:96px;margin:4px auto">${buddySVG(k.hue, k.acc)}</div>
       <p>كوكبك الخاص! نيازكه مصنوعة من الأسئلة التي تحتاج إليها أنت${fs.length ? ':' : '، ومن جداولك الأصعب.'}</p>
-      ${fs.length ? `<div class="facts2">${fs.map(([a, b]) => `<span>${f(a)} × ${f(b)}</span>`).join('')}</div>` : ''}
+      ${stubborn().length ? `<div class="hunt">${stubborn().slice(0, 9).map(([a, b]) => `<span>${f(a)} × ${f(b)}<small>${dots3(boxOf(a, b))}</small></span>`).join('')}</div><p style="font-size:14px">كل إصابة سريعة لنيزك عنيد تملأ نقطة (مرة في كل جولة). ٣ نقاط = نيزك مروَّض ⚡</p>` : fs.length ? `<div class="facts2">${fs.map(([a, b]) => `<span>${f(a)} × ${f(b)}</span>`).join('')}</div>` : ''}
+      ${tamedFacts().length ? `<p class="tamed">روّضت حتى الآن ${f(tamedFacts().length)} ${tamedFacts().length === 1 ? 'نيزكًا' : 'نيازك'} ⚡</p>` : ''}
       ${diffPick(t)}<p>أصِب ${f(12)} نيزكًا لتصير سيّد كوكبك.${best ? '<br>أفضل نتيجة في «' + dd.name + '»: ' + f(best) : ''}</p>
       <div class="row"><button class="big gold" data-a="play" data-t="${t}">انطلق إلى ${esc(mineName())}!</button></div>`);
     return;
@@ -785,6 +843,7 @@ function greet() {
       if (!done) opts.push(s >= 2 ? `شعلتك ${days(s)}، لا تدعها تنطفئ! مهمة اليوم تنتظرك 🔥` : 'مهمة اليوم تنتظرك، هل أنت جاهز؟ 🔥');
       if (done) opts.push('أنجزت مهمة اليوم، أنت بطل حقيقي! ⭐');
       if (next && next <= 10) opts.push(`كوكب جدول ${f(next)} ينتظرك، هيا ننطلق! 🚀`);
+      const ns = stubborn().length; if (ns) opts.push(`عندك ${ns === 1 ? 'نيزك عنيد واحد' : ns === 2 ? 'نيزكان عنيدان' : f(ns) + ' نيازك عنيدة'}، هيا نروّضها! ⚡`);
       if (next === 11) opts.push('بقي الكوكب الأخير «كل الجداول»، أنت قريب جدًا! 🏆');
       opts.push('اشتقت إليك! هيا نصطد بعض النيازك ☄️');
     }
@@ -899,6 +958,10 @@ function reportSheet() {
     <div class="kpis"><div><b>${f(acc)}٪</b><small>دقة الإجابات</small></div><div><b>${f(st.hits)}</b><small>إجابة صحيحة</small></div><div><b>${f(mins)}</b><small>دقيقة لعب</small></div></div>
     <div class="kpis"><div><b>${f(st.games)}</b><small>جولة</small></div><div><b>${f(streakNow(k))}</b><small>أيام متتالية</small></div><div><b>${f(totalStars())}</b><small>نجمة</small></div></div>
     <h3>الدقة في كل جدول</h3><div class="bars">${bars}</div>
+    <h3>النيازك العنيدة (قيد التدريب)</h3>
+    ${stubborn().length ? `<div class="hunt">${stubborn().map(([a, b]) => `<span>${f(a)} × ${f(b)} = ${f(a * b)}<small>${dots3(boxOf(a, b))}</small></span>`).join('')}</div>` : '<p>لا شيء الآن 👏</p>'}
+    <p style="font-size:14px;text-align:start">يسجّل التطبيق كل سؤال أخطأ فيه الطفل أو تأخّر في إجابته، ثم يعيده أثناء اللعب كنيزك بنفسجي «عنيد» في كل الكواكب ومهمة اليوم وكوكبه الخاص، ومعه خدعة تساعده على التذكّر. يُروَّض السؤال بعد ٣ إجابات سريعة صحيحة في ٣ جولات مختلفة.</p>
+    ${tamedFacts().length ? `<h3>تم ترويضها ⚡</h3><div class="hunt ok">${tamedFacts().map(([a, b]) => `<span>${f(a)} × ${f(b)} = ${f(a * b)}</span>`).join('')}</div>` : ''}
     <h3>أكثر ما يخطئ فيه</h3>
     <div class="facts">${facts.length ? facts.map(([key, v]) => { const [x, y] = key.split('x'); return `<span>${f(x)} × ${f(y)} = ${f(x * y)} <small>(${f(v[1])} ${v[1] === 1 ? 'خطأ' : 'أخطاء'})</small></span>`; }).join('') : '<span style="background:rgba(46,224,138,.12);border-color:rgba(46,224,138,.35)">لا أخطاء مسجّلة بعد</span>'}</div>
     <div class="advice">${n < 10 ? 'العب بضع جولات ليظهر التقرير بدقة.' : `ننصح بالتدرّب على جدول ${weak.map(f).join(' و')}. مهمة اليوم مبنية عليها تلقائيًا.`}</div>
@@ -948,15 +1011,18 @@ function ask() {
   if (t >= 1 && t <= 10) {
     if (!G.bag.length) G.bag = [1,2,3,4,5,6,7,8,9,10].sort(() => Math.random() - .5);
     a = t; b = G.retry.length && Math.random() < .5 ? G.retry.shift() : G.bag.pop();
+    if (Math.random() < .3) { const p = pickStub(([x, y]) => x === t || y === t); if (p) b = p[0] === t ? p[1] : p[0]; }
   } else if (t === MINE) {
     if (G.retry.length && Math.random() < .5) [a, b] = G.retry.shift();
-    else if (G.facts.length && Math.random() < .65) { [a, b] = G.facts[Math.floor(Math.random() * G.facts.length)]; if (a === G.a && b === G.b) [a, b] = [b, a]; }
+    else if (Math.random() < .65 && (pickStub() || G.facts.length)) { [a, b] = pickStub() || G.facts[Math.floor(Math.random() * G.facts.length)]; if (Math.random() < .5) [a, b] = [b, a]; }
     else { a = G.pool[Math.floor(Math.random() * G.pool.length)]; b = 2 + Math.floor(Math.random() * 9); }
   } else if (t === 12) {
     a = G.pool[Math.floor(Math.random() * G.pool.length)];
     if (G.retry.length && Math.random() < .5) { [a, b] = G.retry.shift(); } else b = 2 + Math.floor(Math.random() * 9);
+    if (Math.random() < .5) { const p = pickStub(); if (p) [a, b] = Math.random() < .5 ? p : [p[1], p[0]]; }
   } else {
     a = (G.d === 0 ? 2 : 3) + Math.floor(Math.random() * (G.d === 0 ? 4 : 8)); b = 1 + Math.floor(Math.random() * 10);
+    if (Math.random() < .3) { const p = pickStub(); if (p) [a, b] = Math.random() < .5 ? p : [p[1], p[0]]; }
   }
   G.a = a; G.b = b; G.lock = false;
   const flip = Math.random() < .5, x = flip ? b : a, y = flip ? a : b;
@@ -964,6 +1030,9 @@ function ask() {
   if (G.miss) { G.ans = b; G.show = `${f(a)} × <b>؟</b> = ${f(a * b)}`; G.full = `${f(a)} × <b style="color:var(--green)">${f(b)}</b> = ${f(a * b)}`; }
   else { G.ans = a * b; G.show = `${f(x)} × ${f(y)} = <b>؟</b>`; G.full = `${f(x)} × ${f(y)} = <b style="color:var(--green)">${f(a * b)}</b>`; }
   $('q').innerHTML = G.show;
+  const bx = boxOf(a, b); G.stub = bx < TAME; G.askedAt = performance.now();
+  document.querySelector('#game .qbar').classList.toggle('stub', G.stub);
+  if (G.stub) $('stubtag').innerHTML = `⚡ نيزك عنيد <span class="dots3">${dots3(bx)}</span>`;
   spawn(G.miss ? factorOptions(b, dd.n) : options(a, b, dd));
 }
 function options(a, b, dd) {
@@ -997,15 +1066,27 @@ function spawn(opts) {
     el.textContent = f(v);
     const y = -M - Math.random() * 80; el.style.transform = `translateY(${y}px)`;
     field.appendChild(el);
+    if (G.stub) el.classList.add('boss');
     return {el, v, y, M, wob: G.d === 2 ? Math.random() * 6 : 0};
   });
 }
-function record(ok) {
-  const st = K().stats, key = Math.min(G.a, G.b) + 'x' + Math.max(G.a, G.b);
+function record(ok, slow) {
+  const k = K(), st = k.stats, key = fkey(G.a, G.b), m = meters(k);
+  let res = '';
+  if (!ok) { const e = m[key] || {b: 0, n: 0, s: 0}; res = m[key] && e.b > 0 ? 'back' : ''; e.b = 0; e.n++; m[key] = e; }
+  else if (m[key] && m[key].b < TAME) {
+    const e = m[key];
+    if (slow) e.s++;
+    else if (!G.bumped[key]) { G.bumped[key] = 1; e.b++; res = e.b >= TAME ? 'tamed' : 'up'; }
+  } else if (!m[key] && slow) {
+    const fv = st.f[key] || [0, 0]; fv[2] = (fv[2] || 0) + 1; st.f[key] = fv;
+    if (fv[2] >= 2) { m[key] = {b: 0, n: 0, s: fv[2]}; res = 'new'; }
+  }
   const tabs = G.t >= 1 && G.t <= 10 ? [G.t] : [...new Set([G.a, G.b])].filter(x => x >= 1 && x <= 10);
   tabs.forEach(t => { const s = st.t[t] || [0, 0]; s[1]++; if (ok) s[0]++; st.t[t] = s; });
   const fv = st.f[key] || [0, 0]; if (ok) fv[0]++; else fv[1]++; st.f[key] = fv;
   if (ok) st.hits++;
+  return res;
 }
 function shoot(x, y) {
   const g = $('gun'), r = field.getBoundingClientRect(), gx = r.width / 2, gy = r.height - 40;
@@ -1018,16 +1099,20 @@ function hit(m, x, y) {
   sfx.pew(); shoot(x, y);
   if (m.v === G.ans) {
     G.lock = true; G.streak++; G.right++; G.maxStreak = Math.max(G.maxStreak, G.streak);
-    record(true);
+    const wasStub = G.stub, fall = (m.y + m.M) / field.clientHeight;
+    const res = record(true, fall > .62);
     const mult = G.streak >= 6 ? 3 : G.streak >= 3 ? 2 : 1;
     const bonus = Math.round(Math.max(0, 1 - (m.y + m.M) / field.clientHeight) * 100);
     const pts = Math.round((100 + bonus) * mult * DIFF[G.d].mult); G.score += pts;
-    const c = 1 + (G.d === 2 ? 1 : 0) + (mult === 3 ? 1 : 0); G.coins += c;
+    const c = 1 + (G.d === 2 ? 1 : 0) + (mult === 3 ? 1 : 0) + (wasStub ? 2 : 0) + (res === 'tamed' ? 10 : 0); G.coins += c;
     burst(x, y, ['#ffd23f', '#ff8a00', '#fff', '#2ee08a'], 34 + G.streak * 3);
     floatText(x, y, '+' + pts);
     m.el.remove(); G.mets.forEach(o => o !== m && o.el.classList.add('bad'));
     buddy(true);
-    if (G.streak === 3) { comboText('كومبو ×٢ !'); sfx.combo(1); shake(); }
+    if (wasStub) burst(x, y, ['#c39bff', '#7a3cff', '#fff'], 30);
+    if (res === 'tamed') { G.tamed.push([G.a, G.b]); K().tamedTotal = (K().tamedTotal || 0) + 1; comboText(`روّضت ${f(Math.min(G.a, G.b))} × ${f(Math.max(G.a, G.b))}!`); sfx.badge(); shake(); confetti(); }
+    else if (res === 'up') { comboText(Math.random() < .5 ? 'ضربة للنيزك العنيد! ⚡' : 'يضعف النيزك العنيد! ⚡', true); sfx.combo(1); }
+    else if (G.streak === 3) { comboText('كومبو ×٢ !'); sfx.combo(1); shake(); }
     else if (G.streak === 6) { comboText('كومبو ×٣ !'); sfx.combo(2); shake(); }
     else if (G.streak > 6 && G.streak % 4 === 0) { comboText('لا يمكن إيقافك!'); sfx.combo(3); shake(); }
     else { sfx.ok(G.streak); setTimeout(sfx.coin, 140); if (Math.random() < .35) { const w = PRAISE[Math.floor(Math.random() * PRAISE.length)].replace('!', ''), n = callName(); comboText(n && n.length <= 8 && Math.random() < .5 ? `${w} يا ${n}!` : w + '!', true); } }
@@ -1040,7 +1125,10 @@ function hit(m, x, y) {
 const goal = () => G.t === 12 || G.t === MINE ? 12 : DIFF[G.d].goal;
 function miss(m) {
   G.lock = true; G.streak = 0; G.retry.push(G.t === 12 || G.t === MINE ? [G.a, G.b] : G.b);
-  record(false);
+  const res = record(false);
+  const h = document.createElement('div'); h.className = 'hint';
+  h.innerHTML = `<span class="ht">${res === 'back' ? 'عاد النيزك العنيد! تذكّر الخدعة:' : G.stub ? 'نيزك عنيد! إليك خدعة:' : 'سيعود هذا السؤال كنيزك عنيد ⚡'}</span>${factTip(G.a, G.b)}`;
+  field.appendChild(h); setTimeout(() => h.remove(), 2300);
   if (G.t !== 0) G.lives--;
   if (m) { m.el.classList.add('bad'); burst(m.el.offsetLeft, m.y + m.M / 2, ['#999', '#555'], 14); sfx.bad(); }
   const right = G.mets.find(o => o.v === G.ans); if (right) right.el.classList.add('show');
@@ -1050,7 +1138,7 @@ function miss(m) {
   try { if (navigator.vibrate) navigator.vibrate(G.lives === 1 ? [80, 60, 80] : 120); } catch (e) {}
   hud();
   if (G.t !== 0 && G.lives <= 0) { setTimeout(() => end(false), 1100); return; }
-  setTimeout(() => { if (G.on) ask(); }, 1300);
+  setTimeout(() => { if (G.on) ask(); }, 2300);
 }
 function hud() {
   const l = Math.max(0, G.lives), H = DIFF[G.d].hearts;
@@ -1137,7 +1225,7 @@ function sizeFx() { const r = devicePixelRatio || 1; fxc.width = field.clientWid
 function start(t) {
   musicStop();
   const k = K();
-  Object.assign(G, {on: true, t, d: k.diff, lives: DIFF[k.diff].hearts, score: 0, coins: 0, streak: 0, maxStreak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0, sec: 0, pool: t === 12 || t === MINE ? weakTables() : [], facts: t === MINE ? myFacts() : []});
+  Object.assign(G, {on: true, t, d: k.diff, lives: DIFF[k.diff].hearts, score: 0, coins: 0, streak: 0, maxStreak: 0, right: 0, bag: [], retry: [], mets: [], started: false, lock: true, left: 60, lastSec: 0, sec: 0, pool: t === 12 || t === MINE ? weakTables() : [], facts: t === MINE ? myFacts() : [], bumped: {}, tamed: [], stub: false});
   closeSheet(); $('hello').classList.add('hide'); show('game'); sizeFx(); parts = []; beam = null; wake(true);
   $('buddy').innerHTML = buddySVG(k.hue, k.acc, true);
   $('gun').innerHTML = rocketSVG(k.rocket); $('gun').style.transform = '';
@@ -1196,7 +1284,8 @@ function end(win) {
     <h2>${title}</h2>
     ${isMin || isDay ? '' : `<div class="medal">${[0, 1, 2].map(i => i < stars ? `<b style="animation-delay:${.15 + i * .25}s">★</b>` : '<i>★</i>').join('')}</div>`}
     ${isDay && dayDone ? `<div style="width:90px;height:100px;margin:4px auto">${FLAME}</div>` : ''}
-    <div class="pts">${G.score.toLocaleString('en')}</div><div class="best">${rec && !isMin ? 'أفضل نتيجة جديدة!' : ''}</div>
+    <div class="pts">${G.score.toLocaleString('en')}</div>
+    ${G.tamed.length ? `<p class="tamed">⚡ روّضت ${G.tamed.length === 1 ? 'نيزكًا عنيدًا' : f(G.tamed.length) + ' نيازك عنيدة'}: ${G.tamed.map(([a, b]) => f(Math.min(a, b)) + ' × ' + f(Math.max(a, b))).join('، ')}</p>` : ''}<div class="best">${rec && !isMin ? 'أفضل نتيجة جديدة!' : ''}</div>
     ${gained ? `<div class="earn">+${f(gained)} <span class="coin"></span></div>` : ''}
     <p>${msg}</p>
     <div class="row">

@@ -1,5 +1,5 @@
 // Offline support: keep the game, its font and icons on the device.
-const CACHE = 'rihla-v6';
+const CACHE = 'rihla-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './fonts/baloo-arabic.woff2', './fonts/baloo-latin.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 
