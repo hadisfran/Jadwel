@@ -706,7 +706,8 @@ function settingsSheet() {
 
 /* ---------- Install as an app ---------- */
 let installEvt = null;
-const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const inApp = /RihlaApp/.test(navigator.userAgent);
+const standalone = () => inApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const SHARE = '<svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6v10h12V10h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 function showInstall() {
@@ -735,7 +736,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = 
 addEventListener('appinstalled', () => { installEvt = null; showInstall(); });
 $('instGo').addEventListener('click', () => { sfx.click(); install(); });
 $('instX').addEventListener('click', () => { S.settings.instHide = true; save(); showInstall(); toast('تجده لاحقًا في الإعدادات ⚙️'); });
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if (!inApp && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 

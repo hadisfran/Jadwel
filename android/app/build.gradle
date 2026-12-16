@@ -1,0 +1,62 @@
+plugins { id 'com.android.application' }
+
+// Signing comes from keystore.properties (kept out of git), else the build is unsigned.
+def ksFile = rootProject.file('keystore.properties')
+def ks = new Properties()
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'io.github.hadisfran.jadwel'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.hadisfran.jadwel'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (ksFile.exists()) {
+            upload {
+                storeFile rootProject.file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (ksFile.exists()) signingConfig signingConfigs.upload
+        }
+    }
+
+    // The game itself is the same web app that GitHub Pages serves, from ../kids.
+    sourceSets {
+        main.assets.srcDirs = ['build/web']
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+def copyWeb = tasks.register('copyWeb', Sync) {
+    from(rootProject.file('../kids')) {
+        include 'index.html', 'fonts/**', 'icons/**'
+    }
+    into layout.projectDirectory.dir('build/web/web')
+}
+tasks.named('preBuild') { dependsOn copyWeb }
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.activity:activity:1.10.1'
+}
